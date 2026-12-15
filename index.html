@@ -280,7 +280,7 @@ function dlines(a){if(S.showDates===false)return '';var d=pdate(a);if(!d)return 
  return '<div class="tag" style="margin-top:4px">פורסם: '+esc(both(d))+(a.upd&&!a.hideUpd?'<br>עודכן לאחרונה: '+esc(both(new Date(a.upd))):'')+'</div>'}
 function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,function(u){return '<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>'}).replace(/\n/g,'<br>')}
 function drawBar(){var el=document.getElementById('db');if(!el)return;var d=new Date(),ev=hEvents(d);
- el.innerHTML='<span>'+esc(d.toLocaleDateString('he-IL',{weekday:'long'})+', '+hd(d)+' · '+d.getDate()+' ב'+d.toLocaleDateString('he-IL',{month:'long'})+' (חודש '+(d.getMonth()+1)+') '+d.getFullYear())+(ev.length?' · <span class="ev">'+esc(ev.join(' · '))+'</span>':'')+'</span>'+(cfg.showViews&&statsOk?'<span class="vw">👁 '+(stats.site||0).toLocaleString('he-IL')+' צפיות באתר</span>':'')+(SHB?'<div class="dl2">'+SHB+'</div>':'')}
+ el.innerHTML='<span>'+esc(d.toLocaleDateString('he-IL',{weekday:'long'})+', '+hd(d)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' · '+d.toLocaleDateString('he-IL',{month:'long'})+' '+d.getFullYear())+(ev.length?' · <span class="ev">'+esc(ev.join(' · '))+'</span>':'')+'</span>'+(cfg.showViews&&statsOk?'<span class="vw">👁 '+(stats.site||0).toLocaleString('he-IL')+' צפיות באתר</span>':'')+(SHB?'<div class="dl2">'+SHB+'</div>':'')}
 /* מועדים, צומות, ראש חודש וספירת העומר (לוח ארץ ישראל) */
 function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12)}
 function hm(d){var p=hp(d);return p?{m:p.month,d:+p.day}:{m:'',d:0}}
