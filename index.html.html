@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>דברי תורה – מאמרים תורניים</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F2F5F9;--s:#fff;--ink:#16223B;--mut:#5A667D;--line:#D9E0EA;--ac:#27408B;--aci:#fff;--soft:#E4EAF5;--serif:'Frank Ruhl Libre','David Libre','Times New Roman',serif;--sans:'Heebo',Arial,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0F1626;--s:#17203A;--ink:#E8EDF7;--mut:#9BA7C0;--line:#2A3555;--ac:#8FA8F0;--aci:#0F1626;--soft:#1F2A4A;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 var(--sans)}
+a{color:var(--ac)}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header{background:var(--s);border-bottom:1px solid var(--line)}
+header .wrap{padding:18px 20px}
+header a{text-decoration:none;color:var(--ink)}
+.logo{font:900 30px/1.2 var(--serif)}
+.sub{color:var(--mut);font-size:14px}
+h1,h2,h3{font-family:var(--serif);line-height:1.3;margin:0}
+.hero{padding:48px 0 20px}
+.hero h1{font-size:clamp(34px,6vw,56px);font-weight:900;max-width:14em}
+.hero p{color:var(--mut);font-size:19px;max-width:32em}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chip{font:500 15px var(--sans);padding:8px 20px;border:1px solid var(--line);border-radius:99px;background:var(--s);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ac);color:var(--aci);border-color:var(--ac)}
+.grid{display:grid;gap:18px;padding:20px 0 60px}
+.card{display:block;background:var(--s);border:1px solid var(--line);border-radius:14px;padding:22px 26px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--ac)}
+.card h2{font-size:26px;font-weight:700;margin:4px 0 6px}
+.card p{margin:0;color:var(--mut);font-size:16px}
+.tag{font-size:14px;color:var(--mut)}
+.empty{padding:30px 0 80px;color:var(--mut)}
+.art{padding:40px 0 70px;max-width:680px}
+.art h1{font-size:clamp(30px,5vw,44px);font-weight:900;margin:8px 0 22px}
+.art p{font:20px/2 var(--serif);margin:0 0 16px}
+.art img,.art video{max-width:100%;border-radius:10px;margin:14px 0;display:block}
+.files a{display:inline-block;margin:6px 0}
+.back{font-size:15px}
+.panel{background:var(--s);border:1px solid var(--line);border-radius:14px;padding:24px;margin:30px 0}
+label{display:block;font-weight:600;margin:14px 0 4px;font-size:15px}
+input,select,textarea{width:100%;font:16px var(--sans);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:240px;line-height:1.7}
+.btn{font:600 16px var(--sans);padding:11px 26px;border:0;border-radius:99px;background:var(--ac);color:var(--aci);cursor:pointer;margin-top:18px}
+.btn.alt{background:none;color:var(--ac);border:1px solid var(--line)}
+.btn[disabled]{opacity:.5}
+.msg{margin-top:14px;font-weight:500}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.hint{color:var(--mut);font-size:14px;font-weight:400}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:18px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="#"><div class="logo">דברי תורה</div><div class="sub">מאמרים ומחשבות על פרשה, הלכה ומידות</div></a></div></header>
+<main class="wrap" id="app"></main>
+<footer><div class="wrap"><a href="#admin">ניהול האתר</a></div></footer>
+<script>
+var app=document.getElementById('app'),arts=[],cur='הכול';
+var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
+var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
+function paras(t){return String(t||'').split(/\n\s*\n/).map(function(p){return '<p>'+esc(p.trim()).replace(/\n/g,'<br>')+'</p>'}).join('')}
+async function load(){try{var r=await fetch('articles.json?'+Date.now());arts=r.ok?await r.json():[]}catch(e){arts=[]}route()}
+function route(){var h=location.hash.slice(1);window.scrollTo(0,0);
+ if(h==='admin')return admin();
+ if(h.indexOf('a-')===0){var a=arts.find(function(x){return x.id===h.slice(2)});if(a)return article(a)}
+ home()}
+window.addEventListener('hashchange',route);
+function card(a){return '<a class="card" href="#a-'+esc(a.id)+'"><span class="tag">'+esc(a.topic)+' · '+esc(a.date)+'</span><h2>'+esc(a.title)+'</h2><p>'+esc(a.summary)+'</p></a>'}
+function home(){
+ var tops=['הכול'];arts.forEach(function(a){if(a.topic&&tops.indexOf(a.topic)<0)tops.push(a.topic)});
+ if(tops.indexOf(cur)<0)cur='הכול';
+ var list=arts.filter(function(a){return cur==='הכול'||a.topic===cur});
+ app.innerHTML='<section class="hero"><h1>תורה לכל יום, בקריאה נעימה</h1><p>מאמרים קצרים על פרשת השבוע, הלכה, מועדים ומידות.</p>'+
+  (tops.length>2?'<div class="chips">'+tops.map(function(t){return '<button class="chip'+(t===cur?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+'</div>':'')+'</section>'+
+  (list.length?'<div class="grid">'+list.map(card).join('')+'</div>':'<p class="empty">עדיין אין מאמרים באתר. בעל האתר יכול להוסיף מאמר דרך עמוד הניהול.</p>');
+ app.querySelectorAll('.chip').forEach(function(b){b.onclick=function(){cur=b.getAttribute('data-t');home()}})}
+function kind(x){var t=x.type||'',e=(x.path.match(/\.([A-Za-z0-9]+)$/)||['',''])[1].toLowerCase();
+ if(t.indexOf('image/')===0||/^(png|jpe?g|gif|webp|svg)$/.test(e))return 'image';
+ if(t.indexOf('video/')===0||/^(mp4|webm|mov|m4v)$/.test(e))return 'video';
+ if(t.indexOf('audio/')===0||/^(mp3|m4a|wav|ogg|aac|opus)$/.test(e))return 'audio';
+ return 'file'}
+function article(a){
+ var f=(a.files||[]).map(function(x){var u=encodeURI(x.path),k=kind(x);
+  if(k==='image')return '<img src="'+u+'" alt="'+esc(x.name)+'">';
+  if(k==='video')return '<video src="'+u+'" controls preload="metadata"></video>';
+  if(k==='audio')return '<div><div class="tag">'+esc(x.name)+'</div><audio src="'+u+'" controls preload="metadata" style="width:100%;margin:6px 0 16px"></audio></div>';
+  return '<div class="files"><a href="'+u+'" target="_blank" rel="noopener">'+esc(x.name)+'</a></div>'}).join('');
+ app.innerHTML='<article class="art"><a class="back" href="#">חזרה לכל המאמרים</a><div class="tag" style="margin-top:18px">'+esc(a.topic)+' · '+esc(a.date)+'</div><h1>'+esc(a.title)+'</h1>'+(a.link&&/^https?:\/\//i.test(a.link)?'<p><a class="btn" style="display:inline-block;text-decoration:none;font-family:var(--sans)" href="'+esc(a.link)+'" target="_blank" rel="noopener">לקריאת המאמר המלא</a></p>':'')+paras(a.body)+f+'</article>'}
+
+/* ניהול */
+var TK,O,R;
+function admin(){
+ TK=ls('gh_token');O=ls('gh_owner')||OWNER;R=ls('gh_repo')||REPO;
+ if(!TK){app.innerHTML='<div class="panel"><h2>כניסה לניהול האתר</h2><p class="hint">הכניסה נעשית עם מפתח גישה מ-GitHub. המפתח נשמר רק בדפדפן הזה ולא נשלח לשום מקום אחר מלבד GitHub.</p>'+
+  '<label>שם המשתמש ב-GitHub</label><input id="o" value="'+esc(O)+'"><label>שם ה-repository</label><input id="r" value="'+esc(R)+'"><label>מפתח גישה (token)</label><input id="t" type="password" autocomplete="off"><button class="btn" id="go">כניסה</button><div class="msg" id="m"></div></div>';
+  document.getElementById('go').onclick=async function(){O=v('o').trim();R=v('r').trim();TK=v('t').trim();
+   try{await api('');ls('gh_token',TK);ls('gh_owner',O);ls('gh_repo',R);admin()}catch(e){TK=null;say(e.message==='401 Bad credentials'?'המפתח לא נכון.':'הכניסה נכשלה: '+e.message)}};return}
+ app.innerHTML='<div class="panel"><h2>מאמר חדש</h2><label>כותרת</label><input id="ti"><label>נושא</label><select id="to">'+TOPICS.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select><label>תקציר <span class="hint">(משפט או שניים שיופיעו ברשימה)</span></label><input id="su"><label>קישור למאמר <span class="hint">(לא חובה, אם המאמר נמצא באתר אחר)</span></label><input id="li" type="url" placeholder="https://" dir="ltr"><label>גוף המאמר <span class="hint">(שורה ריקה בין פסקאות; לא חובה אם יש קישור)</span></label><textarea id="bo"></textarea><label>תמונות, סרטונים, קבצי שמע או PDF <span class="hint">(עד 20MB לקובץ)</span></label><input id="fi" type="file" multiple><button class="btn" id="pub">פרסום המאמר</button><div class="msg" id="m"></div></div><div class="panel"><h2>מאמרים באתר</h2><div id="ls"></div><button class="btn alt" id="out">התנתקות</button></div>';
+ drawList();
+ document.getElementById('out').onclick=function(){ls('gh_token',null);admin()};
+ document.getElementById('pub').onclick=publish}
+function v(i){return document.getElementById(i).value}
+function say(t){var m=document.getElementById('m');if(m)m.textContent=t}
+function drawList(){var l=document.getElementById('ls');l.innerHTML=arts.length?arts.map(function(a){return '<div class="row"><span>'+esc(a.title)+'</span><button class="btn alt" style="margin:0" data-d="'+esc(a.id)+'">מחיקה</button></div>'}).join(''):'<p class="hint">אין מאמרים עדיין.</p>';
+ l.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){if(b.getAttribute('data-s')!=='1'){b.setAttribute('data-s','1');b.textContent='בטוח? לחץ שוב';return}remove(b.getAttribute('data-d'))}})}
+async function api(path,method,body){
+ var r=await fetch('https://api.github.com/repos/'+O+'/'+R+'/contents/'+path,{method:method||'GET',headers:{Authorization:'Bearer '+TK,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ if(r.status===404&&!method&&path)return null;
+ if(!r.ok){var m='';try{m=(await r.json()).message}catch(e){}throw new Error(r.status+' '+m)}return r.json()}
+function b64(s){var u=new TextEncoder().encode(s),x='';u.forEach(function(c){x+=String.fromCharCode(c)});return btoa(x)}
+function readB64(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result.split(',')[1])};r.onerror=no;r.readAsDataURL(f)})}
+async function readList(){var j=await api('articles.json');if(!j)return{sha:null,list:[]};
+ var b=atob(j.content.replace(/\n/g,'')),u=Uint8Array.from(b,function(c){return c.charCodeAt(0)});return{sha:j.sha,list:JSON.parse(new TextDecoder().decode(u))}}
+function writeList(o,msg){return api('articles.json','PUT',{message:msg,content:b64(JSON.stringify(o.list,null,1)),sha:o.sha||undefined})}
+async function publish(){
+ var btn=document.getElementById('pub'),title=v('ti').trim(),body=v('bo').trim();
+ var link=v('li').trim();
+ if(!title||(!body&&!link)){say('צריך למלא כותרת, וגוף מאמר או קישור.');return}
+ if(link&&!/^https?:\/\//i.test(link)){say('הקישור צריך להתחיל ב-https://');return}
+ var files=Array.from(document.getElementById('fi').files);
+ for(var k=0;k<files.length;k++)if(files[k].size>20*1024*1024){say('הקובץ '+files[k].name+' גדול מ-20MB.');return}
+ btn.disabled=true;
+ try{var id='x'+Date.now().toString(36),out=[];
+  for(var i=0;i<files.length;i++){say('מעלה קובץ '+(i+1)+' מתוך '+files.length+'...');
+   var ext=(files[i].name.match(/\.[A-Za-z0-9]+$/)||[''])[0].toLowerCase(),p='uploads/'+id+'-'+i+ext;
+   await api(p,'PUT',{message:'upload file',content:await readB64(files[i])});out.push({name:files[i].name,path:p,type:files[i].type})}
+  say('שומר את המאמר...');
+  var o=await readList();o.list.unshift({id:id,title:title,topic:v('to'),summary:v('su').trim(),body:body,link:link,date:new Date().toLocaleDateString('he-IL'),files:out});
+  await writeList(o,'add article');arts=o.list;
+  ['ti','su','bo','li','fi'].forEach(function(x){document.getElementById(x).value=''});drawList();
+  say('המאמר פורסם. האתר יתעדכן בעוד דקה או שתיים.')
+ }catch(e){say('הפרסום נכשל: '+e.message)}
+ btn.disabled=false}
+async function remove(id){try{var o=await readList();o.list=o.list.filter(function(a){return a.id!==id});await writeList(o,'delete article');arts=o.list;drawList();say('המאמר נמחק. האתר יתעדכן בעוד דקה או שתיים.')}catch(e){say('המחיקה נכשלה: '+e.message)}}
+load();
+</script>
+</body>
+</html>
