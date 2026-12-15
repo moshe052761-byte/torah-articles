@@ -183,15 +183,15 @@ async function load(){try{var r=await fetch('articles.json?'+Date.now());arts=r.
  if(cfg.showViews||ls('gh_token'))await loadStats();
  if(!ls('gh_token'))bump('site');
  await loadCorners();drawBar();route();checkNew();if(ls('gh_token'))qaLoad().then(function(){drawABar(decodeURIComponent(location.hash.slice(1)))}).catch(function(){})}
-var ALLARTS=null;function isHid(a){return !!(S.hideAll||(S.hideT||[]).indexOf(a.topic||'כללי')>=0)}
+var ALLARTS=null;function isHid(a){return !!(S.hideAll||(S.hideT||[]).indexOf(a.topic||'שונות')>=0)}
 function applyHide(){if(!ALLARTS)return;arts=isAdm()?ALLARTS:ALLARTS.filter(function(a){return !isHid(a)})}
 function freshHide(){if(!ls('gh_token'))return;try{ensTK();rj('settings.json',{}).then(function(o){var d=o.data||{},nt=Array.isArray(d.hideTopics)?d.hideTopics:[],na=!!d.hideAll;
  if(JSON.stringify(nt)===JSON.stringify(S.hideT||[])&&na===!!S.hideAll)return;S.hideT=nt;S.hideAll=na;applyHide();redrawHide()}).catch(function(){})}catch(e){}}
 function redrawHide(){var h=decodeURIComponent(location.hash.slice(1));drawABar(h);var pn=document.getElementById('ap-hide');if(pn){var w=document.createElement('div');w.innerHTML=hidePanel();pn.replaceWith(w.firstChild);wireHide()}else if(!h||h==='all')home()}
-function hidePanel(){var tl=[];(S.topics||[]).concat((ALLARTS||arts).map(function(a){return a.topic||'כללי'})).forEach(function(t){t=String(t||'').trim();if(t&&tl.indexOf(t)<0)tl.push(t)});var on=S.hideAll||(S.hideT||[]).length;
+function hidePanel(){var tl=[];(S.topics||[]).concat((ALLARTS||arts).map(function(a){return a.topic||'שונות'})).forEach(function(t){t=String(t||'').trim();if(t&&tl.indexOf(t)<0)tl.push(t)});var on=S.hideAll||(S.hideT||[]).length;
  return '<div class="panel" id="ap-hide"><h2>🛡️ הסתרה זמנית מהגולשים</h2><p class="hint" style="margin:0 0 8px">למשל לפני בדיקה של נטפרי. מה שמסומן לא יופיע לגולשים: לא בעמוד הבית, לא בחיפוש ולא בעדכונים. אתה ממשיך לראות הכל (מסומן ב-🛡️). כדי לראות את האתר כמו גולש, לחץ למעלה על "🙈 הסתר".</p>'+
  '<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="hdall" style="width:auto"'+(S.hideAll?' checked':'')+'> להסתיר את כל המאמרים</label>'+
- tl.map(function(t){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" data-hdt="'+esc(t)+'" style="width:auto"'+((S.hideT||[]).indexOf(t)>=0?' checked':'')+'> להסתיר את הנושא: <b>'+esc(t)+'</b> ('+(ALLARTS||arts).filter(function(a){return(a.topic||'כללי')===t}).length+' מאמרים)</label>'}).join('')+
+ tl.map(function(t){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" data-hdt="'+esc(t)+'" style="width:auto"'+((S.hideT||[]).indexOf(t)>=0?' checked':'')+'> להסתיר את הנושא: <b>'+esc(t)+'</b> ('+(ALLARTS||arts).filter(function(a){return(a.topic||'שונות')===t}).length+' מאמרים)</label>'}).join('')+
  '<button class="btn" id="hdsave" style="margin-top:10px">שמירה</button> <span class="msg" id="hdmsg">'+(on?'⚠️ כרגע יש הסתרה פעילה: הגולשים לא רואים את מה שמסומן. אצלך המאמרים האלה מופיעים חיוורים עם 🛡️.':'כרגע הכל גלוי לגולשים.')+'</span></div>'}
 function wireHide(){var b=document.getElementById('hdsave');if(!b)return;b.onclick=async function(){var m=document.getElementById('hdmsg');b.disabled=true;m.textContent='שומר...';
  try{ensTK();var o=await rj('settings.json',{});o.data=o.data||{};var ht=[];document.querySelectorAll('[data-hdt]').forEach(function(c){if(c.checked)ht.push(c.getAttribute('data-hdt'))});
@@ -1017,8 +1017,8 @@ async function publish(){
   say('שומר את המאמר...');
   var o=await readList(),now=new Date(),was=!!EID;
   if(was){var it=o.list.find(function(x){return x.id===EID});if(!it)throw new Error('המאמר לא נמצא');
-   it.title=title;it.topic=v('to').trim()||'כללי';it.summary=v('su').trim();it.body=body;it.html=true;it.link=link;it.files=out;it.upd=now.toISOString();it.hideUpd=document.getElementById('hu').checked}
-  else o.list.unshift({id:id,title:title,topic:v('to').trim()||'כללי',summary:v('su').trim(),body:body,html:true,link:link,date:now.toLocaleDateString('he-IL'),ts:now.toISOString(),files:out});
+   it.title=title;it.topic=v('to').trim()||'שונות';it.summary=v('su').trim();it.body=body;it.html=true;it.link=link;it.files=out;it.upd=now.toISOString();it.hideUpd=document.getElementById('hu').checked}
+  else o.list.unshift({id:id,title:title,topic:v('to').trim()||'שונות',summary:v('su').trim(),body:body,html:true,link:link,date:now.toLocaleDateString('he-IL'),ts:now.toISOString(),files:out});
   await writeList(o,was?'update article':'add article');arts=ALLARTS=o.list;try{say('מעדכן את העמוד לגוגל...');await buildSeo(id)}catch(e){}if(!was&&ls('notify_secret'))notifyPost({action:'newArticle',secret:ls('notify_secret'),id:id,title:title});
   resetForm();drawList();
   say(was?'המאמר עודכן. האתר יתעדכן בעוד דקה או שתיים.':'המאמר פורסם. האתר יתעדכן בעוד דקה או שתיים.')
