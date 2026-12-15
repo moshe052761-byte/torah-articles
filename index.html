@@ -63,7 +63,7 @@ textarea{min-height:240px;line-height:1.7}
 .hint{color:var(--mut);font-size:14px;font-weight:400}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 .cm{margin-top:44px}.cm h2{font-size:26px;margin-bottom:10px}.c{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}.c small{color:var(--mut)}.art .c p{font:16px/1.7 var(--sans);margin:6px 0 0}
-.dbar{background:var(--soft);border-bottom:1px solid var(--line);font-size:15px;padding:8px 0}
+.dbar{background:var(--soft);border-bottom:1px solid var(--line);font-size:14px;padding:5px 0;line-height:1.6}
 .dbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .vw{color:var(--mut);font-size:14px;white-space:nowrap}
 .home{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:56px;align-items:start}
@@ -331,7 +331,7 @@ function drawSubAll(){var el=document.getElementById('subAll');if(!el||!S.notify
  document.getElementById('sago').onclick=async function(){var em=e.value.trim(),m=document.getElementById('samsg');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='כתובת המייל לא תקינה.';return}
   this.disabled=true;ls('c_mail',em);await notifyPost({action:'follow',thread:'*',email:em,title:'כל העדכונים באתר'});m.textContent='✓ נרשמת. תקבל מייל על כל מאמר חדש ועל כל תשובה של הרב.';this.disabled=false}}
 function drawBar(){drawSubAll();var el=document.getElementById('db');if(!el)return;var d=new Date(),ev=hEvents(d);
- el.innerHTML='<span>'+esc(d.toLocaleDateString('he-IL',{weekday:'long'})+', '+hd(d)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' · '+d.toLocaleDateString('he-IL',{month:'long'})+' '+d.getFullYear())+(ev.length?' · <span class="ev">'+esc(ev.join(' · '))+'</span>':'')+'</span>'+(cfg.showViews&&statsOk?'<span class="vw">👁 '+(stats.site||0).toLocaleString('he-IL')+' צפיות באתר</span>':'')+(SHB?'<div class="dl2">'+SHB+'</div>':'')}
+ el.innerHTML='<span>'+esc(d.toLocaleDateString('he-IL',{weekday:'long'})+', '+hd(d)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' · '+d.toLocaleDateString('he-IL',{month:'long'})+' '+d.getFullYear())+(ev.length?' · <span class="ev">'+esc(ev.join(' · '))+'</span>':'')+(SHB?' · '+SHB:'')+'</span>'+(cfg.showViews&&statsOk?'<span class="vw">👁 '+(stats.site||0).toLocaleString('he-IL')+' צפיות באתר</span>':'')}
 /* מועדים, צומות, ראש חודש וספירת העומר (לוח ארץ ישראל) */
 function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12)}
 function hm(d){var p=hp(d);return p?{m:p.month,d:+p.day}:{m:'',d:0}}
@@ -360,12 +360,12 @@ function hEvents(d0){var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),
  return e}
 /* פרשת השבוע וזמני שבת בצפת (Hebcal.com) */
 var SHB='';
-function loadShabbat(){var k='shb2_'+new Date().toDateString(),c=ls(k);if(c){SHB=c;drawBar();return}
+function loadShabbat(){var k='shb3_'+new Date().toDateString(),c=ls(k);if(c){SHB=c;drawBar();return}
  fetch('https://www.hebcal.com/shabbat?cfg=json&latitude=32.9646&longitude=35.4960&tzid=Asia/Jerusalem&i=on&M=on&leyning=off&lg=he').then(function(r){return r.json()}).then(function(j){
   var it=j.items||[],par=it.find(function(x){return x.category==='parashat'}),cn=it.find(function(x){return x.category==='candles'}),hv=it.find(function(x){return x.category==='havdalah'});
   function tm(x){return x?new Date(x.date).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'}):''}
   var p=[];if(par)p.push('<b>'+esc(par.hebrew||par.title)+'</b>');
-  if(!p.length)return;SHB=p.join(' · ')+' <a href="https://www.hebcal.com" target="_blank" rel="noopener">(Hebcal)</a>';ls(k,SHB);drawBar()}).catch(function(){})}
+  if(!p.length)return;SHB='<a href="https://www.hebcal.com" target="_blank" rel="noopener" title="מקור: Hebcal.com" style="color:inherit;text-decoration:none">'+p.join(' · ')+'</a>';ls(k,SHB);drawBar()}).catch(function(){})}
 function vtxt(k){return cfg.showViews&&statsOk?' · 👁 '+(stats[k]||0).toLocaleString('he-IL')+' צפיות':''}
 function sideHtml(){var now=Date.now(),M=30*864e5,up=[];
  news.forEach(function(n){up.push({t:new Date(n.ts),h:linkify(n.text)})});
