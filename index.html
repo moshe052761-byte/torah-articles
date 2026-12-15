@@ -112,6 +112,7 @@ mark{background:#FFE58A;color:inherit;padding:0 1px;border-radius:3px}
 @media(prefers-color-scheme:dark){.qa-st.ok{background:#173D27;color:#9BE0B4}}
 .ans{background:var(--s);border:1px solid var(--line);border-inline-start:4px solid var(--ac);border-radius:12px;padding:16px 20px;margin:18px 0}
 .ans h3{font-size:20px;margin-bottom:6px}
+.flw{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:16px 0 0}
 .tbar{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
 .tb{font:500 14px var(--sans);min-width:34px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--s);color:var(--ink);cursor:pointer}
 .tb:hover{border-color:var(--ac)}
@@ -453,7 +454,7 @@ function showBody(o,docId){var ok=cfg.okImg.indexOf(docId)>=0,own=!!ls('gh_token
   else h+='<div class="hint">🖼 '+n+' '+(n>1?'תמונות/סרטונים ממתינים':'תמונה/סרטון ממתין')+' לאישור הרב</div>'}
  return '<div class="ubody">'+h+'</div>'}
 function needsOk(o){return (Array.isArray(o.imgs)&&o.imgs.length>0)||(function(){var t=String(o.html||o.text||'');return /youtu\.?be|vimeo\.com|drive\.google\.com\/file/.test(t)})()}
-function commentsBox(){return '<section class="cm"><h2 id="ch">תגובות ודיון</h2><p class="hint" style="margin:0 0 10px">אפשר להגיב, ואפשר גם להשיב לתגובות של אחרים.</p><div id="cl" class="hint">טוען...</div><div class="panel"><label>שם</label><input id="cn" maxlength="40"><label>תגובה</label>'+rich('ct',110,'כתבו כאן. אפשר להדביק מוורד או מאוצר החכמה, להדגיש, לצרף קישורים, סרטונים ותמונות')+'<button class="btn" id="cs">שליחת תגובה</button><div class="msg" id="cm"></div></div></section>'}
+function commentsBox(){return '<section class="cm"><h2 id="ch">תגובות ודיון</h2><p class="hint" style="margin:0 0 10px">אפשר להגיב, ואפשר גם להשיב לתגובות של אחרים.</p><div id="cl" class="hint">טוען...</div>'+(S.notifyUrl?'<div class="flw"><b>🔔 לקבל מייל על כל תגובה חדשה בדיון הזה</b><div class="sbar" style="margin-top:8px"><input id="fem" type="email" dir="ltr" placeholder="המייל שלכם" maxlength="120" autocomplete="email" aria-label="מייל לקבלת התראות"><button class="btn alt" id="fgo">הרשמה להתראות</button></div><div class="hint" id="fmsg">המייל לא יפורסם. בכל מייל יהיה קישור להפסקת ההתראות.</div></div>':'')+'<div class="panel"><label>שם</label><input id="cn" maxlength="40"><label>תגובה</label>'+rich('ct',110,'כתבו כאן. אפשר להדביק מוורד או מאוצר החכמה, להדגיש, לצרף קישורים, סרטונים ותמונות')+'<button class="btn" id="cs">שליחת תגובה</button><div class="msg" id="cm"></div></div></section>'}
 function postComment(aid,parent,name,rd,m,b,done){var text=rd.text;
  if(!db){m.textContent='התגובות אינן זמינות כרגע.';return}
  if(!name||(!text&&!rd.imgs.length)){m.textContent='צריך למלא שם ותגובה.';return}
@@ -462,6 +463,10 @@ function postComment(aid,parent,name,rd,m,b,done){var text=rd.text;
  b.disabled=true;var o={article:aid,name:name,text:text||'(תמונה)',ts:firebase.firestore.FieldValue.serverTimestamp()};if(parent)o.parent=parent;if(rd.html&&rd.html.length<=40000)o.html=rd.html;if(rd.imgs.length)o.imgs=rd.imgs;
  db.collection('comments').add(o).then(function(){ls('c_name',name);ls('c_last',String(Date.now()));m.textContent='נשלח.';b.disabled=false;done()}).catch(function(e){m.textContent='השליחה נכשלה'+(e&&e.code?' ('+e.code+')':'')+', נסה שוב.';b.disabled=false})}
 function wireComments(id){var n=document.getElementById('cn');n.value=ls('c_name')||'';showComments(id);wireRich(app);
+ var fg=document.getElementById('fgo');if(fg){var fe=document.getElementById('fem');fe.value=ls('c_mail')||'';fg.onclick=async function(){var em=fe.value.trim(),fm=document.getElementById('fmsg');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){fm.textContent='כתובת המייל לא תקינה.';return}
+  var ttl='';if(id.indexOf('q_')===0){var qq=(QS||[]).find(function(x){return x.id===id.slice(2)});var h1=app.querySelector('h1');ttl=qq?qq.title:(h1?h1.textContent:'שאלה')}else{var aa=arts.find(function(x){return x.id===id});ttl=aa?aa.title:''}
+  fg.disabled=true;ls('c_mail',em);await notifyPost({action:'follow',thread:id,email:em,title:ttl});fm.textContent='✓ נרשמת. תקבל מייל על כל תגובה חדשה כאן.';fg.disabled=false}}
  document.getElementById('cs').onclick=function(){postComment(id,null,n.value.trim(),readRich('ct'),document.getElementById('cm'),this,function(){clearRich('ct');showComments(id)})}}
 function openReply(aid,pid){var box=document.getElementById('rf-'+pid);if(!box)return;if(box.innerHTML){box.innerHTML='';return}
  box.innerHTML='<div class="panel" style="margin:6px 28px 14px"><label>שם</label><input class="rn" maxlength="40"><label>תשובה</label>'+rich('rt_'+pid,80,'')+'<button class="btn rs">שליחת תשובה</button><div class="msg rm"></div></div>';
