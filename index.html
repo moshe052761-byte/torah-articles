@@ -662,7 +662,7 @@ function cornersList(){var l=CORN.filter(function(c){return c.active||AU.owner})
 function cornerPage(slug){var c=cornerOf(slug);
  if(!c||(!c.active&&!AU.owner)){app.innerHTML='<section class="art"><p class="empty">הפינה לא נמצאה.</p><a href="#corners">לכל הפינות</a></section>';return}
  presence('בפינה של '+c.name,'');
- var me=canWrite(slug);
+ var me=AU.slug===slug&&!!AU.user,see=me||AU.owner;
  app.innerHTML='<section class="art wide"><a class="back" href="#corners">לכל פינות הרבנים</a><h1>הפינה של '+esc(c.name)+'</h1>'+(c.about?'<p class="hint" style="font-size:16px">'+esc(c.about)+'</p>':'')+
   (me?'<div class="panel"><h2 style="font-size:22px">✍️ מאמר חדש בפינה</h2><label for="cat">כותרת</label><input id="cat" maxlength="200"><label>המאמר</label>'+rich('cae',220,'כתבו או הדביקו כאן את המאמר (אפשר מוורד או מאוצר החכמה)')+'<button class="btn" id="cap">פרסום המאמר</button><div class="msg" id="cam"></div></div>':'')+
   '<h2 style="margin:28px 0 8px;font-size:26px">מאמרים</h2><div id="cal" class="hint">טוען...</div>'+
@@ -682,19 +682,19 @@ function cornerPage(slug){var c=cornerOf(slug);
   if(rd.text.length>60000||rd.html.length>400000){m.textContent='המאמר ארוך מדי לשמירה אחת.';return}
   var o={corner:slug,title:t,text:rd.text,html:rd.html,hidden:false,ts:firebase.firestore.FieldValue.serverTimestamp()};if(rd.imgs.length)o.imgs=rd.imgs;
   b.disabled=true;m.textContent='מפרסם...';db.collection('cArticles').add(o).then(function(d){notifyPost({action:'cArticle',id:d.id});location.hash='ca-'+d.id}).catch(function(e){m.textContent='הפרסום נכשל'+(e&&e.code?' ('+e.code+')':'');b.disabled=false})};
- db.collection('cArticles').where('corner','==',slug).get().then(function(s){var a=[];s.forEach(function(d){var x=d.data();x.id=d.id;if(!x.hidden||me)a.push(x)});a.sort(function(x,y){return(y.ts?y.ts.seconds:9e9)-(x.ts?x.ts.seconds:9e9)});
+ db.collection('cArticles').where('corner','==',slug).get().then(function(s){var a=[];s.forEach(function(d){var x=d.data();x.id=d.id;if(!x.hidden||see)a.push(x)});a.sort(function(x,y){return(y.ts?y.ts.seconds:9e9)-(x.ts?x.ts.seconds:9e9)});
   var el=document.getElementById('cal');if(!el)return;el.className='';
   el.innerHTML=a.length?'<div class="grid" style="padding:4px 0">'+a.map(function(x){return '<a class="card" href="#ca-'+esc(x.id)+'"><span class="tag">'+(x.ts?esc(both(x.ts.toDate())):'')+(x.hidden?' · מוסתר':'')+vtxt('a_'+x.id)+'</span><h2>'+esc(x.title)+'</h2><p>'+esc(String(x.text).slice(0,180))+'…</p></a>'}).join('')+'</div>':'<p class="hint">עדיין אין מאמרים בפינה.</p>'}).catch(function(){var el=document.getElementById('cal');if(el)el.textContent='לא ניתן לטעון.'});
  db.collection('questions').where('to','==',slug).get().then(async function(s){var a=[];s.forEach(function(d){var x=d.data();x.id=d.id;if(cfg.hidden.indexOf(d.id)<0||ls('gh_token'))a.push(x)});a.sort(function(x,y){return(y.ts?y.ts.seconds:9e9)-(x.ts?x.ts.seconds:9e9)});
   var ans={};await Promise.all(a.map(function(x){return db.collection('cAnswers').doc(x.id).get().then(function(d){if(d.exists&&!d.data().hidden)ans[x.id]=1}).catch(function(){})}));
   var el=document.getElementById('cql');if(!el)return;el.className='';
   el.innerHTML=a.length?'<div class="grid" style="padding:10px 0">'+a.map(function(q){return '<a class="card" href="#q-'+esc(q.id)+'"><span class="tag" style="display:flex;justify-content:space-between;gap:10px"><span>'+esc(q.name)+(q.ts?' · '+esc(both(q.ts.toDate())):'')+'</span><span class="qa-st'+(ans[q.id]?' ok':'')+'">'+(ans[q.id]?'✓ נענתה':'ממתינה לתשובה')+'</span></span><h2 style="font-size:22px">'+esc(q.title)+'</h2><p>'+esc(String(q.text).slice(0,160))+'</p></a>'}).join('')+'</div>':'<p class="hint">עדיין אין שאלות. אפשר לשאול ראשון.</p>'}).catch(function(){var el=document.getElementById('cql');if(el)el.textContent='לא ניתן לטעון.'})}
-function qaCorner(el,id,q){var c=cornerOf(q.to)||{name:'הרב'},me=canWrite(q.to);
+function qaCorner(el,id,q){var c=cornerOf(q.to)||{name:'הרב'},me=AU.slug===q.to&&!!AU.user;
  var back=app.querySelector('.back');if(back){back.href='#c-'+q.to;back.textContent='חזרה לפינה של '+c.name}
  el.innerHTML='<div class="tag">שאלה ל'+esc(c.name)+' מאת '+esc(q.name)+(q.ts?' · '+esc(both(q.ts.toDate())):'')+'</div><h1>'+esc(q.title)+'</h1>'+showBody(q,id)+'<div id="caw"><div class="ans"><p class="hint" style="margin:0">טוען...</p></div></div>'+commentsBox();
  wireComments('q_'+id);
  db.collection('cAnswers').doc(id).get().then(function(d){var w=document.getElementById('caw');if(!w)return;var a=d.exists?d.data():null;
-  var shown=a&&(!a.hidden||me);
+  var shown=a&&(!a.hidden||me||AU.owner);
   w.innerHTML=(shown?'<div class="ans"><h3>תשובת '+esc(c.name)+'</h3>'+(a.ts?'<div class="tag">'+esc(both(a.ts.toDate()))+(a.hidden?' · מוסתר':'')+'</div>':'')+'<div class="ubody" style="font:19px/1.9 var(--serif)">'+cleanHtml(a.html||('<p>'+esc(a.text||'')+'</p>'))+'</div>'+(AU.owner?'<button class="btn alt" id="cah">'+(a.hidden?'ביטול הסתרה':'הסתרת התשובה')+'</button>':'')+'</div>':'<div class="ans"><p class="hint" style="margin:0">'+esc(c.name)+' עדיין לא השיב. התשובה תופיע כאן.</p></div>')+
    (me?'<div class="panel"><h3 style="font-size:20px">'+(a?'עריכת התשובה שלך':'✍️ התשובה שלך')+'</h3>'+rich('caa',160,'כתבו כאן את התשובה')+'<button class="btn" id="cas">'+(a?'עדכון התשובה':'פרסום התשובה')+'</button><div class="msg" id="casm"></div></div>':'');
   if(me){wireRich(w);if(a)document.getElementById('caa').innerHTML=cleanHtml(a.html||('<p>'+esc(a.text||'')+'</p>'));
