@@ -497,7 +497,7 @@ function postComment(aid,parent,name,rd,m,b,done){var text=rd.text;
  if(text.length>5000){m.textContent='התגובה ארוכה מדי (עד 5000 תווים).';return}
  if(Date.now()-(+ls('c_last')||0)<30000){m.textContent='אפשר לשלוח תגובה אחת כל חצי דקה.';return}
  b.disabled=true;var o={article:aid,name:name,text:text||'(תמונה)',ts:firebase.firestore.FieldValue.serverTimestamp()};if(parent)o.parent=parent;if(rd.html&&rd.html.length<=40000)o.html=rd.html;if(rd.imgs.length)o.imgs=rd.imgs;
- db.collection('comments').add(o).then(function(ref){notifyPost({action:'newComment',id:ref.id});ls('c_name',name);ls('c_last',String(Date.now()));m.textContent='נשלח.';b.disabled=false;done()}).catch(function(e){m.textContent='השליחה נכשלה'+(e&&e.code?' ('+e.code+')':'')+', נסה שוב.';b.disabled=false})}
+ db.collection('comments').add(o).then(function(ref){notifyPost({action:'newComment',id:ref.id});if(ls('gh_token')){var k=String(aid);setTimeout(function(){if(/^q_/.test(k))seoQuick('q',k.slice(2));else if(/^c_/.test(k))seoQuick('c',k.slice(2));else seoQuick('a',k)},1500)}ls('c_name',name);ls('c_last',String(Date.now()));m.textContent='נשלח.';b.disabled=false;done()}).catch(function(e){m.textContent='השליחה נכשלה'+(e&&e.code?' ('+e.code+')':'')+', נסה שוב.';b.disabled=false})}
 function wireComments(id){var n=document.getElementById('cn');n.value=ls('c_name')||'';showComments(id);wireRich(app);
  var fg=document.getElementById('fgo');if(fg){var fe=document.getElementById('fem');fe.value=ls('c_mail')||'';fg.onclick=async function(){var em=fe.value.trim(),fm=document.getElementById('fmsg');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){fm.textContent='כתובת המייל לא תקינה.';return}
@@ -677,25 +677,74 @@ function docxParts(docXml,fnXml){var map={},num=0,paras=[],notes=[];
   body.replace(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g,function(mm,tx){t+=xmlDec(tx);return mm});t=t.replace(/\s+/g,' ').trim();if(t)notes.push({n:map[id],t:t});return m});
  notes.sort(function(a,b){return a.n-b.n});return{paras:paras,notes:notes}}
 function escH(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function staticPage(a,parts,all,dateStr){var url=SITE_URL+'a/'+a.id+'.html',desc=(a.summary||parts.paras.slice(0,2).join(' ')).replace(/\s+/g,' ').slice(0,170);
+function staticPage(a,parts,all,dateStr,cs){var url=SITE_URL+'a/'+a.id+'.html',desc=(a.summary||parts.paras.slice(0,2).join(' ')).replace(/\s+/g,' ').slice(0,170);
  var others=(all||[]).filter(function(x){return x.id!==a.id}).slice(0,30);
  var ld={"@context":"https://schema.org","@type":"Article","headline":a.title,"description":desc,"inLanguage":"he","author":{"@type":"Person","name":"הרב דביר גדסי"},"mainEntityOfPage":url};if(a.iso)ld.datePublished=a.iso;
  return '<!DOCTYPE html>\n<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
  '<title>'+escH(a.title)+' | על עמך יערימו סוד – הרב דביר גדסי</title><meta name="description" content="'+escH(desc)+'"><link rel="canonical" href="'+url+'">'+
  '<meta property="og:type" content="article"><meta property="og:title" content="'+escH(a.title)+'"><meta property="og:description" content="'+escH(desc)+'"><meta property="og:url" content="'+url+'"><meta property="og:site_name" content="על עמך יערימו סוד"><meta property="og:locale" content="he_IL"><meta name="twitter:card" content="summary">'+
  '<scr'+'ipt type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'<\/scr'+'ipt>'+
- '<style>body{margin:0;background:#F2F5FA;color:#1A2233;font:19px/1.9 "Frank Ruhl Libre","David",serif}a{color:#27408B}.w{max-width:760px;margin:0 auto;padding:0 18px}header{background:#fff;border-bottom:1px solid #DCE3EE;padding:14px 0;font-family:Arial,sans-serif}header a{text-decoration:none;color:#1A2233;font-weight:700;font-size:22px}.cta{display:inline-block;background:#27408B;color:#fff;text-decoration:none;padding:9px 20px;border-radius:99px;font:600 16px Arial,sans-serif;margin:6px 0}.meta{color:#5B667A;font:14px Arial,sans-serif}h1{font-size:34px;line-height:1.3;margin:24px 0 6px}article{background:#fff;border:1px solid #DCE3EE;border-radius:12px;padding:20px 26px;margin:18px 0}.notes{font-size:15px;line-height:1.7;color:#333;border-top:1px solid #DCE3EE;margin-top:24px;padding-top:10px}.sh a{font:14px Arial,sans-serif;margin-inline-end:10px}ul{font:16px/1.8 Arial,sans-serif}footer{font:13px Arial,sans-serif;color:#5B667A;padding:20px 0 40px}</style></head><body>'+
+ '<style>body{margin:0;background:#F2F5FA;color:#1A2233;font:19px/1.9 "Frank Ruhl Libre","David",serif}a{color:#27408B}.w{max-width:760px;margin:0 auto;padding:0 18px}header{background:#fff;border-bottom:1px solid #DCE3EE;padding:14px 0;font-family:Arial,sans-serif}header a{text-decoration:none;color:#1A2233;font-weight:700;font-size:22px}.cta{display:inline-block;background:#27408B;color:#fff;text-decoration:none;padding:9px 20px;border-radius:99px;font:600 16px Arial,sans-serif;margin:6px 0}.meta{color:#5B667A;font:14px Arial,sans-serif}h1{font-size:34px;line-height:1.3;margin:24px 0 6px}article{background:#fff;border:1px solid #DCE3EE;border-radius:12px;padding:20px 26px;margin:18px 0}.c{border-top:1px solid #DCE3EE;padding:8px 0}.c.r{margin-inline-start:28px}.c p{margin:4px 0}.notes{font-size:15px;line-height:1.7;color:#333;border-top:1px solid #DCE3EE;margin-top:24px;padding-top:10px}.sh a{font:14px Arial,sans-serif;margin-inline-end:10px}ul{font:16px/1.8 Arial,sans-serif}footer{font:13px Arial,sans-serif;color:#5B667A;padding:20px 0 40px}</style></head><body>'+
  '<header><div class="w"><a href="'+SITE_URL+'">על עמך יערימו סוד</a> · <span class="meta">מאמרים של הרב דביר גדסי</span></div></header><main class="w">'+
  '<h1>'+escH(a.title)+'</h1><div class="meta">'+escH(a.topic||'')+(dateStr?' · '+escH(dateStr):'')+' · מאת הרב דביר גדסי</div>'+
  '<p><a class="cta" href="'+SITE_URL+'#a-'+a.id+'">לקריאה באתר המלא – עם תגובות, שאלות והערות שוליים בכל עמוד</a></p>'+
  '<div class="sh">שיתוף: <a href="https://wa.me/?text='+encodeURIComponent(a.title+' '+url)+'">וואטסאפ</a><a href="https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(a.title)+'">טלגרם</a><a href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'">פייסבוק</a></div>'+
  '<article>'+(a.summary?'<p><b>'+escH(a.summary)+'</b></p>':'')+parts.paras.map(function(p){return '<p>'+escH(p)+'</p>'}).join('')+
- (parts.notes.length?'<div class="notes"><b>הערות</b>'+parts.notes.map(function(n){return '<p>['+n.n+'] '+escH(n.t)+'</p>'}).join('')+'</div>':'')+'</article>'+
+ (parts.notes.length?'<div class="notes"><b>הערות</b>'+parts.notes.map(function(n){return '<p>['+n.n+'] '+escH(n.t)+'</p>'}).join('')+'</div>':'')+'</article>'+cmtHtml(cs)+
  '<p><a class="cta" href="'+SITE_URL+'#a-'+a.id+'">להגיב או לשאול את הרב על המאמר</a></p>'+
  (others.length?'<h2 style="font:700 20px Arial,sans-serif">מאמרים נוספים</h2><ul>'+others.map(function(x){return '<li><a href="'+SITE_URL+'a/'+x.id+'.html">'+escH(x.title)+'</a></li>'}).join('')+'</ul>':'')+
  '</main><footer class="w">© על עמך יערימו סוד · <a href="'+SITE_URL+'">לאתר</a></footer></body></html>'}
+function txtParas(t){return String(t||'').split(/\n+/).map(function(x){x=x.trim();return x?'<p>'+escH(x)+'</p>':''}).join('')}
+function cmtHtml(cs){cs=cs||[];if(!cs.length)return '';var top=cs.filter(function(c){return !c.parent}),out=[];
+ top.forEach(function(c){out.push(c);cs.forEach(function(r){if(r.parent===c.id)out.push(r)})});
+ return '<section><h2 style="font:700 20px Arial,sans-serif">תגובות ודיון ('+out.length+')</h2>'+out.map(function(c){return '<div class="c'+(c.parent?' r':'')+'"><b>'+escH(c.name)+'</b> <span class="meta">'+(c.ts&&c.ts.toDate?escH(both(c.ts.toDate())):'')+'</span>'+txtParas(c.text)+'</div>'}).join('')+'</section>'}
+async function threadCm(key){if(!db)return[];try{var s=await db.collection('comments').where('article','==',key).get(),a=[];
+ s.forEach(function(d){var c=d.data();c.id=d.id;if(cfg.hidden.indexOf(d.id)<0&&c.text&&c.text!=='(תמונה)')a.push(c)});
+ a.sort(function(x,y){return(x.ts?x.ts.seconds:9e9)-(y.ts?y.ts.seconds:9e9)});return a}catch(e){return[]}}
+function shellPage(o){/* o:{title,desc,url,ld,body,back,backTxt} */
+ return '<!DOCTYPE html>\n<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+ '<title>'+escH(o.title)+' | על עמך יערימו סוד – הרב דביר גדסי</title><meta name="description" content="'+escH(o.desc)+'"><link rel="canonical" href="'+o.url+'">'+
+ '<meta property="og:type" content="article"><meta property="og:title" content="'+escH(o.title)+'"><meta property="og:description" content="'+escH(o.desc)+'"><meta property="og:url" content="'+o.url+'"><meta property="og:site_name" content="על עמך יערימו סוד"><meta property="og:locale" content="he_IL">'+
+ '<scr'+'ipt type="application/ld+json">'+JSON.stringify(o.ld).replace(/</g,'\\u003c')+'<\/scr'+'ipt>'+
+ '<style>body{margin:0;background:#F2F5FA;color:#1A2233;font:19px/1.9 "Frank Ruhl Libre","David",serif}a{color:#27408B}.w{max-width:760px;margin:0 auto;padding:0 18px}header{background:#fff;border-bottom:1px solid #DCE3EE;padding:14px 0;font-family:Arial,sans-serif}header a{text-decoration:none;color:#1A2233;font-weight:700;font-size:22px}.cta{display:inline-block;background:#27408B;color:#fff;text-decoration:none;padding:9px 20px;border-radius:99px;font:600 16px Arial,sans-serif;margin:6px 0}.meta{color:#5B667A;font:14px Arial,sans-serif}h1{font-size:32px;line-height:1.3;margin:24px 0 6px}article{background:#fff;border:1px solid #DCE3EE;border-radius:12px;padding:20px 26px;margin:18px 0}h2{font:700 20px Arial,sans-serif}.c{border-top:1px solid #DCE3EE;padding:8px 0}.c.r{margin-inline-start:28px}.c p{margin:4px 0}footer{font:13px Arial,sans-serif;color:#5B667A;padding:20px 0 40px}</style></head><body>'+
+ '<header><div class="w"><a href="'+SITE_URL+'">על עמך יערימו סוד</a> · <span class="meta">מאמרים ותשובות של הרב דביר גדסי</span></div></header><main class="w">'+o.body+
+ '<p><a class="cta" href="'+o.back+'">'+escH(o.backTxt)+'</a></p></main><footer class="w">© על עמך יערימו סוד · <a href="'+SITE_URL+'">לאתר</a></footer></body></html>'}
+function qStatic(q,an,cs){var url=SITE_URL+'q/'+q.id+'.html',who=an.who||'הרב דביר גדסי',desc=(q.title+' – '+String(an.text||'')).replace(/\s+/g,' ').slice(0,170);
+ var ld={"@context":"https://schema.org","@type":"QAPage","mainEntity":{"@type":"Question","name":q.title,"text":String(q.text||q.title),"answerCount":1,"author":{"@type":"Person","name":q.name||'שואל'},"acceptedAnswer":{"@type":"Answer","text":String(an.text||''),"url":url,"author":{"@type":"Person","name":who}}}};
+ if(q.iso){ld.mainEntity.dateCreated=q.iso}if(an.ts){ld.mainEntity.acceptedAnswer.dateCreated=an.ts}
+ return shellPage({title:q.title,desc:desc,url:url,ld:ld,back:SITE_URL+'#q-'+q.id,backTxt:'לשאלה באתר המלא – להגיב או לשאול שאלה חדשה',
+  body:'<div class="meta">שאלה מאת '+escH(q.name||'')+(q.date?' · '+escH(q.date):'')+'</div><h1>'+escH(q.title)+'</h1>'+txtParas(q.text)+
+  '<article><h2>תשובת '+escH(who)+'</h2>'+(an.ts?'<div class="meta">'+escH(both(new Date(an.ts)))+'</div>':'')+txtParas(an.text)+'</article>'+cmtHtml(cs)})}
+function caStatic(a,cname,cs){var url=SITE_URL+'ca/'+a.id+'.html',desc=String(a.text||'').replace(/\s+/g,' ').slice(0,170);
+ var ld={"@context":"https://schema.org","@type":"Article","headline":a.title,"description":desc,"inLanguage":"he","author":{"@type":"Person","name":cname},"mainEntityOfPage":url};if(a.iso)ld.datePublished=a.iso;
+ return shellPage({title:a.title,desc:desc,url:url,ld:ld,back:SITE_URL+'#ca-'+a.id,backTxt:'לקריאה באתר המלא ולתגובות',
+  body:'<div class="meta">הפינה של '+escH(cname)+(a.date?' · '+escH(a.date):'')+'</div><h1>'+escH(a.title)+'</h1><article>'+txtParas(a.text)+'</article>'+cmtHtml(cs)})}
+async function putIfNew(path,text,msg){var j=null;try{j=await api(path)}catch(e){}
+ if(j&&j.content){try{if(j.content.replace(/\s/g,'')===b64(text).replace(/\s/g,''))return false}catch(e){}}
+ await api(path,'PUT',{message:msg,content:b64(text),sha:j&&j.sha||undefined});return true}
+async function qaSeoItems(){var items=[],ans=[];try{var o=await rj('answers.json',[]);ans=Array.isArray(o.data)?o.data:[]}catch(e){ans=answers||[]}
+ for(var i=0;i<ans.length;i++){var x=ans[i];if(!x.text||cfg.hidden.indexOf(x.q)>=0)continue;var q={id:x.q,title:x.title,text:x.question,name:x.name};
+  try{var d=await db.collection('questions').doc(x.q).get();if(!d.exists)continue;var qd=d.data();if(qd.ts){q.iso=qd.ts.toDate().toISOString();q.date=both(qd.ts.toDate())}if(qd.text)q.text=qd.text}catch(e){}
+  items.push({kind:'q',q:q,an:{text:x.text,ts:x.ts}})}
+ try{var cq=await db.collection('questions').where('to','>','').get(),list=[];cq.forEach(function(d){var v=d.data();v.id=d.id;if(cfg.hidden.indexOf(d.id)<0)list.push(v)});
+  for(var k=0;k<list.length;k++){var v=list[k];try{var ad=await db.collection('cAnswers').doc(v.id).get();if(!ad.exists)continue;var av=ad.data();if(av.hidden||!av.text)continue;var c=cornerOf(v.to)||{name:'הרב'};
+   items.push({kind:'q',q:{id:v.id,title:v.title,text:v.text,name:v.name,iso:v.ts?v.ts.toDate().toISOString():'',date:v.ts?both(v.ts.toDate()):''},an:{text:av.text,ts:av.ts?av.ts.toDate().toISOString():'',who:c.name}})}catch(e){}}}catch(e){}
+ try{var ca=await db.collection('cArticles').where('hidden','==',false).get();ca.forEach(function(d){var v=d.data();v.id=d.id;var c=cornerOf(v.corner)||{name:''};
+  items.push({kind:'ca',a:{id:v.id,title:v.title,text:v.text,iso:v.ts?v.ts.toDate().toISOString():'',date:v.ts?both(v.ts.toDate()):''},cname:c.name})})}catch(e){}
+ return items}
+function itemLoc(it){return it.kind==='q'?{loc:SITE_URL+'q/'+it.q.id+'.html',pr:'0.7',lm:(it.an.ts||it.q.iso||'').slice(0,10)}:{loc:SITE_URL+'ca/'+it.a.id+'.html',pr:'0.6',lm:(it.a.iso||'').slice(0,10)}}
+async function writeItem(it){if(it.kind==='q')return putIfNew('q/'+it.q.id+'.html',qStatic(it.q,it.an,await threadCm('q_'+it.q.id)),'seo q page');
+ return putIfNew('ca/'+it.a.id+'.html',caStatic(it.a,it.cname,await threadCm('c_'+it.a.id)),'seo corner page')}
+function artLocs(){return arts.map(function(x){var dd=pdate(x);return{id:x.id,upd:x.upd,iso:dd?dd.toISOString():''}})}
+function ensTK(){if(!TK&&ls('gh_token')){TK=ls('gh_token');O=ls('gh_owner')||OWNER;R=ls('gh_repo')||REPO}}
+async function seoQuick(kind,id){/* after answering or commenting: rebuild one page + sitemap */
+ try{if(!ls('gh_token'))return;ensTK();var items=await qaSeoItems();
+  if(kind==='a'){var a=arts.find(function(x){return x.id===id});if(a){var d=pdate(a);if(d&&!a.iso)a.iso=d.toISOString();await putIfNew('a/'+id+'.html',staticPage(a,await seoParts(a),arts,d?hd(d)+' · '+gd(d):'',await threadCm(id)),'seo page')}}
+  else{var it=items.find(function(x){return(kind==='q'&&x.kind==='q'&&x.q.id===id)||(kind==='c'&&x.kind==='ca'&&x.a.id===id)});if(it)await writeItem(it);
+   else if(kind==='q'){try{await api('q/'+id+'.html').then(function(j){return api('q/'+id+'.html','DELETE',{message:'remove q page',sha:j.sha})})}catch(e){}}}
+  await putIfNew('sitemap.xml',sitemapXml(artLocs(),items.map(itemLoc)),'sitemap')}catch(e){console.warn('seo',e)}}
 function sitemapXml(all,extra){var today=new Date().toISOString().slice(0,10);
- var u=[{loc:SITE_URL,pr:'1.0'}].concat((all||[]).map(function(a){return{loc:SITE_URL+'a/'+a.id+'.html',pr:'0.8',lm:(a.upd||a.iso||'').slice(0,10)}}));
+ var u=[{loc:SITE_URL,pr:'1.0'}].concat((all||[]).map(function(a){return{loc:SITE_URL+'a/'+a.id+'.html',pr:'0.8',lm:(a.upd||a.iso||'').slice(0,10)}})).concat(extra||[]);
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+u.map(function(x){return ' <url><loc>'+x.loc+'</loc>'+(x.lm?'<lastmod>'+x.lm+'</lastmod>':'<lastmod>'+today+'</lastmod>')+'<priority>'+x.pr+'</priority></url>'}).join('\n')+'\n</urlset>\n'}
 
 async function putText(path,text,msg){var j=null;try{j=await api(path)}catch(e){}return api(path,'PUT',{message:msg,content:b64(text),sha:j&&j.sha||undefined})}
@@ -704,9 +753,13 @@ async function seoParts(a){var f=(a.files||[]).find(function(x){return /\.docx$/
  var dv=document.createElement('div');dv.innerHTML=a.html?cleanHtml(a.body||''):paras(a.body||'');var ps=[];dv.querySelectorAll('p,li,h2,h3,blockquote').forEach(function(e){var t=(e.textContent||'').replace(/\s+/g,' ').trim();if(t)ps.push(t)});
  if(!ps.length)String(a.body||'').split(/\n+/).forEach(function(t){t=t.trim();if(t)ps.push(t)});return{paras:ps,notes:[]}}
 async function buildSeo(id){var a=arts.find(function(x){return x.id===id});if(!a)return;var d=pdate(a);if(d&&!a.iso)a.iso=d.toISOString();
- var html=staticPage(a,await seoParts(a),arts,d?hd(d)+' · '+gd(d):'');await putText('a/'+id+'.html',html,'seo page');await putText('sitemap.xml',sitemapXml(arts.map(function(x){var dd=pdate(x);return{id:x.id,upd:x.upd,iso:dd?dd.toISOString():''}})),'sitemap')}
-async function seoAll(btn){btn.disabled=true;try{for(var i=0;i<arts.length;i++){btn.textContent='מעדכן '+(i+1)+' מתוך '+arts.length+'...';var a=arts[i],d=pdate(a);if(d&&!a.iso)a.iso=d.toISOString();await putText('a/'+a.id+'.html',staticPage(a,await seoParts(a),arts,d?hd(d)+' · '+gd(d):''),'seo page')}
- await putText('sitemap.xml',sitemapXml(arts.map(function(x){var dd=pdate(x);return{id:x.id,upd:x.upd,iso:dd?dd.toISOString():''}})),'sitemap');btn.textContent='✓ עמודי גוגל עודכנו'}catch(e){btn.textContent='העדכון נכשל: '+e.message}btn.disabled=false}
+ var html=staticPage(a,await seoParts(a),arts,d?hd(d)+' · '+gd(d):'',await threadCm(id));await putText('a/'+id+'.html',html,'seo page');var it=[];try{it=await qaSeoItems()}catch(e){}await putText('sitemap.xml',sitemapXml(artLocs(),it.map(itemLoc)),'sitemap')}
+async function seoAll(btn){var T=function(t){if(btn){btn.textContent=t}};if(btn)btn.disabled=true;ensTK();try{var items=await qaSeoItems(),tot=arts.length+items.length,n=0;
+ for(var i=0;i<arts.length;i++){T('מעדכן '+(++n)+' מתוך '+tot+'...');var a=arts[i],d=pdate(a);if(d&&!a.iso)a.iso=d.toISOString();await putIfNew('a/'+a.id+'.html',staticPage(a,await seoParts(a),arts,d?hd(d)+' · '+gd(d):'',await threadCm(a.id)),'seo page')}
+ for(var k=0;k<items.length;k++){T('מעדכן '+(++n)+' מתוך '+tot+'...');await writeItem(items[k])}
+ await putIfNew('sitemap.xml',sitemapXml(artLocs(),items.map(itemLoc)),'sitemap');ls('seo_last',String(Date.now()));T('✓ עמודי גוגל עודכנו ('+arts.length+' מאמרים, '+items.length+' תשובות ומאמרי פינות)')}catch(e){T('העדכון נכשל: '+e.message)}if(btn)btn.disabled=false}
+function seoAuto(){/* once a day, quietly, when the owner opens the site */try{if(!ls('gh_token')||!db)return;var last=+(ls('seo_last')||0);if(Date.now()-last<20*3600*1000)return;ls('seo_last',String(Date.now()));setTimeout(function(){seoAll(null)},8000)}catch(e){}}
+setTimeout(seoAuto,15000);
 function shareBox(title,url){var t=encodeURIComponent(title+' – '+url),u=encodeURIComponent(url);
  return '<div class="shr"><span class="hint">שיתוף:</span><a target="_blank" rel="noopener" href="https://wa.me/?text='+t+'">וואטסאפ</a><a target="_blank" rel="noopener" href="https://t.me/share/url?url='+u+'&text='+encodeURIComponent(title)+'">טלגרם</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+u+'">פייסבוק</a><a target="_blank" rel="noopener" href="mailto:?subject='+encodeURIComponent(title)+'&body='+t+'">מייל</a><button type="button" class="chip" data-copy="'+esc(url)+'">העתקת קישור</button></div>'}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-copy]');if(!b)return;var u=b.getAttribute('data-copy');(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='✓ הועתק'}).catch(function(){window.prompt('העתיקו את הקישור:',u)})});
@@ -834,7 +887,7 @@ function drawQAdm(){var el=document.getElementById('qadm');if(!el)return;if(!db)
    b.disabled=true;m.textContent='שומר...';
    try{var o=await rj('answers.json',[]);if(!Array.isArray(o.data))o.data=[];o.data=o.data.filter(function(x){return x.q!==id});
     if(t)o.data.unshift({q:id,title:q.title,question:q.text,name:q.name,text:t,ts:new Date().toISOString()});
-    await wj('answers.json',o,t?'answer question':'remove answer');answers=o.data;m.textContent=t?'התשובה נשמרה. תופיע באתר בעוד דקה או שתיים.':'התשובה הוסרה.';
+    await wj('answers.json',o,t?'answer question':'remove answer');answers=o.data;m.textContent=t?'התשובה נשמרה. תופיע באתר בעוד דקה או שתיים.':'התשובה הוסרה.';seoQuick('q',id);
     var nt=el.querySelector('[data-nt="'+id+'"]');if(t&&nt&&nt.checked){await notifyPost({action:'notify',qid:id,secret:ls('notify_secret'),title:q.title});nt.closest('label').style.display='none';m.textContent+=' נשלחה התראה במייל לשואל (אם השאיר מייל).'}}
    catch(e){m.textContent='השמירה נכשלה: '+e.message}b.disabled=false}});
   el.querySelectorAll('[data-aid]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-aid');aiDraft(qs.find(function(x){return x.id===id}),el.querySelector('[data-qa="'+id+'"]'),'',b,el.querySelector('[data-in="'+id+'"]'),el.querySelector('[data-airow="'+id+'"]'))}});
