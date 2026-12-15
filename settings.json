@@ -10,5 +10,8 @@
  ],
  "photo": "",
  "showPhoto": false,
- "showDates": true
+ "showDates": true,
+ "aiOn": true,
+ "rcKey": "6LfheUguAAAAAD1lY8wQ9XRPCHUK0HTIVc5kO9NO",
+ "aiModel": "gemini-3.5-flash-lite"
 }
