@@ -135,7 +135,7 @@ mark{background:#FFE58A;color:inherit;padding:0 1px;border-radius:3px}
 <header><div class="wrap"><a href="#"><div class="logo" id="lg">על עמך יערימו סוד</div><div class="sub" id="sb">בירור (א) אמיתות ואמינות תורת הסוד, וגם הלכה ואקטואליה</div></a><nav class="top" id="nav"></nav></div></header>
 <div class="dbar"><div class="wrap" id="db" style="padding-top:0;padding-bottom:0"></div></div>
 <main class="wrap" id="app"></main>
-<footer><div class="wrap"><a href="#admin">ניהול האתר</a></div></footer>
+<footer><div class="wrap"><div id="subAll"></div><a href="#admin">ניהול האתר</a></div></footer>
 <script>
 var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
@@ -318,7 +318,12 @@ function dsub(a){var d=pdate(a);return d?' · '+both(d):(a.date?' · '+esc(a.dat
 function dlines(a){if(S.showDates===false)return '';var d=pdate(a);if(!d)return '';
  return '<div class="tag" style="margin-top:4px">פורסם: '+esc(both(d))+(a.upd&&!a.hideUpd?'<br>עודכן לאחרונה: '+esc(both(new Date(a.upd))):'')+'</div>'}
 function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,function(u){return '<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>'}).replace(/\n/g,'<br>')}
-function drawBar(){var el=document.getElementById('db');if(!el)return;var d=new Date(),ev=hEvents(d);
+function drawSubAll(){var el=document.getElementById('subAll');if(!el||!S.notifyUrl||el._d)return;el._d=1;
+ el.innerHTML='<div class="flw" style="margin:0 0 14px"><b>📬 לקבל מייל על כל מאמר חדש ועל כל תשובה חדשה של הרב</b><div class="sbar" style="margin-top:8px"><input id="saem" type="email" dir="ltr" placeholder="המייל שלכם" maxlength="120" autocomplete="email" aria-label="מייל לקבלת עדכונים"><button class="btn alt" id="sago">הרשמה לעדכונים</button></div><div class="hint" id="samsg">המייל לא יפורסם. בכל מייל יש קישור להסרה.</div></div>';
+ var e=document.getElementById('saem');e.value=ls('c_mail')||'';
+ document.getElementById('sago').onclick=async function(){var em=e.value.trim(),m=document.getElementById('samsg');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='כתובת המייל לא תקינה.';return}
+  this.disabled=true;ls('c_mail',em);await notifyPost({action:'follow',thread:'*',email:em,title:'כל העדכונים באתר'});m.textContent='✓ נרשמת. תקבל מייל על כל מאמר חדש ועל כל תשובה של הרב.';this.disabled=false}}
+function drawBar(){drawSubAll();var el=document.getElementById('db');if(!el)return;var d=new Date(),ev=hEvents(d);
  el.innerHTML='<span>'+esc(d.toLocaleDateString('he-IL',{weekday:'long'})+', '+hd(d)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' · '+d.toLocaleDateString('he-IL',{month:'long'})+' '+d.getFullYear())+(ev.length?' · <span class="ev">'+esc(ev.join(' · '))+'</span>':'')+'</span>'+(cfg.showViews&&statsOk?'<span class="vw">👁 '+(stats.site||0).toLocaleString('he-IL')+' צפיות באתר</span>':'')+(SHB?'<div class="dl2">'+SHB+'</div>':'')}
 /* מועדים, צומות, ראש חודש וספירת העומר (לוח ארץ ישראל) */
 function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12)}
@@ -461,7 +466,7 @@ function postComment(aid,parent,name,rd,m,b,done){var text=rd.text;
  if(text.length>5000){m.textContent='התגובה ארוכה מדי (עד 5000 תווים).';return}
  if(Date.now()-(+ls('c_last')||0)<30000){m.textContent='אפשר לשלוח תגובה אחת כל חצי דקה.';return}
  b.disabled=true;var o={article:aid,name:name,text:text||'(תמונה)',ts:firebase.firestore.FieldValue.serverTimestamp()};if(parent)o.parent=parent;if(rd.html&&rd.html.length<=40000)o.html=rd.html;if(rd.imgs.length)o.imgs=rd.imgs;
- db.collection('comments').add(o).then(function(){ls('c_name',name);ls('c_last',String(Date.now()));m.textContent='נשלח.';b.disabled=false;done()}).catch(function(e){m.textContent='השליחה נכשלה'+(e&&e.code?' ('+e.code+')':'')+', נסה שוב.';b.disabled=false})}
+ db.collection('comments').add(o).then(function(ref){notifyPost({action:'newComment',id:ref.id});ls('c_name',name);ls('c_last',String(Date.now()));m.textContent='נשלח.';b.disabled=false;done()}).catch(function(e){m.textContent='השליחה נכשלה'+(e&&e.code?' ('+e.code+')':'')+', נסה שוב.';b.disabled=false})}
 function wireComments(id){var n=document.getElementById('cn');n.value=ls('c_name')||'';showComments(id);wireRich(app);
  var fg=document.getElementById('fgo');if(fg){var fe=document.getElementById('fem');fe.value=ls('c_mail')||'';fg.onclick=async function(){var em=fe.value.trim(),fm=document.getElementById('fmsg');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){fm.textContent='כתובת המייל לא תקינה.';return}
@@ -632,7 +637,7 @@ function drawQAdm(){var el=document.getElementById('qadm');if(!el)return;if(!db)
    try{var o=await rj('answers.json',[]);if(!Array.isArray(o.data))o.data=[];o.data=o.data.filter(function(x){return x.q!==id});
     if(t)o.data.unshift({q:id,title:q.title,question:q.text,name:q.name,text:t,ts:new Date().toISOString()});
     await wj('answers.json',o,t?'answer question':'remove answer');answers=o.data;m.textContent=t?'התשובה נשמרה. תופיע באתר בעוד דקה או שתיים.':'התשובה הוסרה.';
-    var nt=el.querySelector('[data-nt="'+id+'"]');if(t&&nt&&nt.checked){await notifyPost({action:'notify',qid:id,secret:ls('notify_secret')});nt.closest('label').style.display='none';m.textContent+=' נשלחה התראה במייל לשואל (אם השאיר מייל).'}}
+    var nt=el.querySelector('[data-nt="'+id+'"]');if(t&&nt&&nt.checked){await notifyPost({action:'notify',qid:id,secret:ls('notify_secret'),title:q.title});nt.closest('label').style.display='none';m.textContent+=' נשלחה התראה במייל לשואל (אם השאיר מייל).'}}
    catch(e){m.textContent='השמירה נכשלה: '+e.message}b.disabled=false}});
   el.querySelectorAll('[data-mic]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-mic');dictate(el.querySelector('[data-qa="'+id+'"]'),b,el.querySelector('[data-in="'+id+'"]'))}});
   el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-ed');aiEdit(el.querySelector('[data-qa="'+id+'"]'),qs.find(function(x){return x.id===id}),b,el.querySelector('[data-in="'+id+'"]'),el.querySelector('[data-un="'+id+'"]'))}});
@@ -729,7 +734,7 @@ async function publish(){
   if(was){var it=o.list.find(function(x){return x.id===EID});if(!it)throw new Error('המאמר לא נמצא');
    it.title=title;it.topic=v('to').trim()||'כללי';it.summary=v('su').trim();it.body=body;it.html=true;it.link=link;it.files=out;it.upd=now.toISOString();it.hideUpd=document.getElementById('hu').checked}
   else o.list.unshift({id:id,title:title,topic:v('to').trim()||'כללי',summary:v('su').trim(),body:body,html:true,link:link,date:now.toLocaleDateString('he-IL'),ts:now.toISOString(),files:out});
-  await writeList(o,was?'update article':'add article');arts=o.list;
+  await writeList(o,was?'update article':'add article');arts=o.list;if(!was&&ls('notify_secret'))notifyPost({action:'newArticle',secret:ls('notify_secret'),id:id,title:title});
   resetForm();drawList();
   say(was?'המאמר עודכן. האתר יתעדכן בעוד דקה או שתיים.':'המאמר פורסם. האתר יתעדכן בעוד דקה או שתיים.')
  }catch(e){say('הפרסום נכשל: '+e.message)}
