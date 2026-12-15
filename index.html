@@ -318,7 +318,7 @@ var HF=null;try{HF=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month
 function hp(d){if(!HF)return null;try{var o={};HF.formatToParts(d).forEach(function(p){o[p.type]=p.value});return o}catch(e){return null}}
 function hd(d){var p=hp(d);if(!p)return '';return gq(gem(+p.day))+' ב'+p.month+' ה׳'+gq(gem((+p.year)%1000))}
 function hday(d){var p=hp(d);return p?gq(gem(+p.day)):''}
-function gd(d){return d.toLocaleDateString('he-IL')}
+function gd(d){return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' ('+d.toLocaleDateString('he-IL',{month:'long'})+')'}
 function both(d){return d&&!isNaN(d)?hd(d)+' · '+gd(d):''}
 function pdate(a){if(a.ts){var d=new Date(a.ts);if(!isNaN(d))return d}var m=String(a.date||'').match(/(\d+)\D+(\d+)\D+(\d+)/);if(m){var y=+m[3];if(y<100)y+=2000;var e=new Date(y,+m[2]-1,+m[1],12);if(!isNaN(e))return e}return null}
 function dsub(a){var d=pdate(a);return d?' · '+both(d):(a.date?' · '+esc(a.date):'')}
