@@ -105,6 +105,7 @@ nav.top a.bell{background:#FCEBEB;color:#A32D2D;border-color:#F09595;font-weight
 nav.top a.live{background:#EAF3DE;color:#27500A;border-color:#97C459;font-weight:600}
 #abar{background:#7A1F5C;color:#fff;font:500 14px var(--sans)}
 #abar .wrap{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding-top:6px;padding-bottom:6px}
+#abar .ahide{font:inherit;color:#fff;cursor:pointer;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.5);background:transparent;white-space:nowrap}body.priv #auSt{display:none}
 #abar a{color:#fff;text-decoration:none;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}
 #abar a:hover{background:rgba(255,255,255,.26)}
 #abar .abt{margin-inline-end:6px;opacity:.85}
@@ -177,15 +178,16 @@ async function load(){try{var r=await fetch('articles.json?'+Date.now());arts=r.
  if(cfg.showViews||ls('gh_token'))await loadStats();
  if(!ls('gh_token'))bump('site');
  await loadCorners();drawBar();route();checkNew();if(ls('gh_token'))qaLoad().then(function(){drawABar(decodeURIComponent(location.hash.slice(1)))}).catch(function(){})}
-function drawABar(h){var b=document.getElementById('abar');if(!b)return;if(!ls('gh_token')){b.innerHTML='';b.style.display='none';return}
+function isAdm(){return !!ls('gh_token')&&ls('abar_off')!=='1'}
+function drawABar(h){var b=document.getElementById('abar');if(!b)return;h=h||'';if(h.indexOf('admin')===0||h==='login')ls('abar_off',null);var off=ls('abar_off')==='1';document.body.classList.toggle('priv',off);if(!ls('gh_token')||off){b.innerHTML='';b.style.display='none';return}
  var pend=(QS||[]).filter(function(q){return !ansOf(q.id)&&cfg.hidden.indexOf(q.id)<0}).length,live=liveNow().length;
- var it=[['admin-add','✍️ מאמר חדש'],['admin-qa','❓ שאלות'+(pend?' <span class="abn">'+pend+'</span>':'')],['admin-new','🔔 חדש באתר'+(NEWS.n?' <span class="abn">'+NEWS.n+'</span>':'')],['admin-live','🟢 מי באתר'+(live?' <span class="abn">'+live+'</span>':'')],['admin-stats','💬 תגובות וצפיות'],['admin-arts','📚 מאמרים'],['admin-news','📢 עדכונים'],['admin-corn','👥 פינות'],['admin-ext','🔎 חיפוש באתרים'],['admin-set','⚙️ הגדרות']];
+ var it=[['admin-add','✍️ מאמר חדש'],['admin-qa','❓ שאלות'+(pend?' <span class="abn">'+pend+'</span>':'')],['admin-new','🔔 חדש באתר'+(NEWS.n?' <span class="abn">'+NEWS.n+'</span>':'')],['admin-live','🟢 מי באתר'+(live?' <span class="abn">'+live+'</span>':'')],['admin-stats','💬 תגובות וצפיות'],['admin-arts','📚 מאמרים'],['admin-news','📢 עדכונים'],['admin-links','🔗 קישורים'],['admin-corn','👥 פינות'],['admin-ext','🔎 חיפוש באתרים'],['admin-set','⚙️ הגדרות'],['login','🔑 כניסת כותבים']];
  var ctx='';if(h.indexOf('a-')===0)ctx='<a class="actx" href="#admin-edit-'+esc(h.slice(2))+'">✏️ עריכת המאמר הזה</a>';else if(h.indexOf('q-')===0)ctx='<a class="actx" href="#admin-qa">✍️ לענות על השאלה</a>';
- b.style.display='';b.innerHTML='<div class="wrap"><b class="abt">ניהול</b>'+ctx+it.map(function(x){return '<a href="#'+x[0]+'">'+x[1]+'</a>'}).join('')+'</div>'}
+ b.onclick=function(e){if(e.target.closest('.ahide')){ls('abar_off','1');drawABar(decodeURIComponent(location.hash.slice(1)));if(typeof route==='function')route()}};b.style.display='';b.innerHTML='<div class="wrap"><b class="abt">ניהול</b>'+ctx+'<button type="button" class="ahide" title="מסתיר את שורת הניהול, למשל כשמישהו מסתכל במסך. כדי להחזיר: לחצו למטה בתחתית האתר על &quot;ניהול האתר&quot;">🙈 הסתר</button>'+it.map(function(x){var tip={'admin-add':'הוספת מאמר חדש לאתר','admin-qa':'שאלות שגולשים שאלו, ולענות עליהן','admin-new':'מה נוסף באתר מאז הביקור הקודם שלך','admin-live':'מי נמצא באתר ברגע זה','admin-stats':'כמה צפו בכל מאמר, ותגובות אחרונות','admin-arts':'רשימת המאמרים: עריכה ומחיקה','admin-news':'הודעות ועדכונים שמופיעים בצד האתר','admin-links':'קישורים מומלצים לאתרים אחרים','admin-corn':'הפינות של הרבנים האורחים','admin-ext':'חיפוש נושא באתרים אחרים','admin-set':'שם האתר, נושאים והגדרות','login':'כניסה עם חשבון גוגל, לכתיבה בפינות הרבנים'}[x[0]]||'';return '<a href="#'+x[0]+'" title="'+tip+'">'+x[1]+'</a>'}).join('')+'</div>'}
 function drawNav(h){drawABar(h);var el=document.getElementById('nav');if(!el)return;
  var it=[['','מאמרים'],['qa','שאל שאלה']];if(CORN.some(function(c){return c.active}))it.push(['corners','פינות הרבנים']);if(S.aiOn)it.push(['ai','🤖 שאל את הבינה המלאכותית']);
  var cur=h==='qa'||h.indexOf('q-')===0?'qa':h==='ai'?'ai':(h==='corners'||h.indexOf('c-')===0||h.indexOf('ca-')===0)?'corners':(h==='admin'?'x':'');
- el.innerHTML=it.map(function(x){return '<a href="#'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'>'+x[1]+'</a>'}).join('')+(ls('gh_token')?'<a href="#admin" id="lvn" class="live" style="display:none!important"></a>':'');if(ls('gh_token')){watchLive();drawLive()}}
+ el.innerHTML=it.map(function(x){return '<a href="#'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'>'+x[1]+'</a>'}).join('')+(isAdm()?'<a href="#admin" id="lvn" class="live" style="display:none!important"></a>':'');if(ls('gh_token')){watchLive();drawLive()}}
 /* נוכחות חיה: מי באתר עכשיו ומה הוא עושה (אנונימי, בלי שום פרט מזהה) */
 var SID=null,PACT='',PPAGE='',PBASE='',PBP='',PLAST=0,PT=null;
 try{SID=sessionStorage.getItem('sid');if(!SID){SID='s'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem('sid',SID)}}catch(e){SID='s'+Math.random().toString(36).slice(2,12)}
@@ -629,7 +631,7 @@ function drawAIH(){var el=document.getElementById('aih');if(!el)return;
 /* שאלות לרב */
 var QS=null;
 function qaLoad(force){if(QS&&!force)return Promise.resolve(QS);if(!db)return Promise.resolve([]);
- return db.collection('questions').orderBy('ts','desc').limit(300).get().then(function(s){var a=[];s.forEach(function(d){var c=d.data();c.id=d.id;if(c.to)return;if(cfg.hidden.indexOf(d.id)<0||ls('gh_token'))a.push(c)});QS=a;return a})}
+ return db.collection('questions').orderBy('ts','desc').limit(300).get().then(function(s){var a=[];s.forEach(function(d){var c=d.data();c.id=d.id;if(c.to)return;if(cfg.hidden.indexOf(d.id)<0||isAdm())a.push(c)});QS=a;return a})}
 function ansOf(id){return answers.find(function(x){return x.q===id})}
 function qaList(){
  app.innerHTML='<section class="art wide"><h1 style="margin-top:0">שאל שאלה</h1><p class="hint" style="font-size:16px">אפשר לשאול את הרב שאלה. השאלה והתשובה יפורסמו כאן, וכל אחד יוכל להגיב ולהשתתף בדיון.</p>'+
@@ -655,7 +657,7 @@ function drawQL(){var l=document.getElementById('ql');if(!l||!QS)return;var f=nr
 function qaOne(id){app.innerHTML='<section class="art"><a class="back" href="#qa">חזרה לכל השאלות</a><div id="qone" class="hint" style="margin-top:18px">טוען...</div></section>';
  if(!db){document.getElementById('qone').textContent='לא ניתן לטעון כרגע.';return}
  db.collection('questions').doc(id).get().then(function(d){var el=document.getElementById('qone');if(!el)return;
-  if(!d.exists||(cfg.hidden.indexOf(id)>=0&&!ls('gh_token'))){el.textContent='השאלה לא נמצאה.';return}
+  if(!d.exists||(cfg.hidden.indexOf(id)>=0&&!isAdm())){el.textContent='השאלה לא נמצאה.';return}
   var q=d.data(),an=ansOf(id);el.className='';
   if(q.to)return qaCorner(el,id,q);
   el.innerHTML='<div class="tag">שאלה מאת '+esc(q.name)+(q.ts?' · '+esc(both(q.ts.toDate())):'')+'</div><h1>'+esc(q.title)+'</h1>'+showBody(q,id)+
@@ -835,7 +837,7 @@ function cornerPage(slug){var c=cornerOf(slug);
  db.collection('cArticles').where('corner','==',slug).get().then(function(s){var a=[];s.forEach(function(d){var x=d.data();x.id=d.id;if(!x.hidden||see)a.push(x)});a.sort(function(x,y){return(y.ts?y.ts.seconds:9e9)-(x.ts?x.ts.seconds:9e9)});
   var el=document.getElementById('cal');if(!el)return;el.className='';
   el.innerHTML=a.length?'<div class="grid" style="padding:4px 0">'+a.map(function(x){return '<a class="card" href="#ca-'+esc(x.id)+'"><span class="tag">'+(x.ts?esc(both(x.ts.toDate())):'')+(x.hidden?' · מוסתר':'')+vtxt('a_'+x.id)+'</span><h2>'+esc(x.title)+'</h2><p>'+esc(String(x.text).slice(0,180))+'…</p></a>'}).join('')+'</div>':'<p class="hint">עדיין אין מאמרים בפינה.</p>'}).catch(function(){var el=document.getElementById('cal');if(el)el.textContent='לא ניתן לטעון.'});
- db.collection('questions').where('to','==',slug).get().then(async function(s){var a=[];s.forEach(function(d){var x=d.data();x.id=d.id;if(cfg.hidden.indexOf(d.id)<0||ls('gh_token'))a.push(x)});a.sort(function(x,y){return(y.ts?y.ts.seconds:9e9)-(x.ts?x.ts.seconds:9e9)});
+ db.collection('questions').where('to','==',slug).get().then(async function(s){var a=[];s.forEach(function(d){var x=d.data();x.id=d.id;if(cfg.hidden.indexOf(d.id)<0||isAdm())a.push(x)});a.sort(function(x,y){return(y.ts?y.ts.seconds:9e9)-(x.ts?x.ts.seconds:9e9)});
   var ans={};await Promise.all(a.map(function(x){return db.collection('cAnswers').doc(x.id).get().then(function(d){if(d.exists&&!d.data().hidden)ans[x.id]=1}).catch(function(){})}));
   var el=document.getElementById('cql');if(!el)return;el.className='';
   el.innerHTML=a.length?'<div class="grid" style="padding:10px 0">'+a.map(function(q){return '<a class="card" href="#q-'+esc(q.id)+'"><span class="tag" style="display:flex;justify-content:space-between;gap:10px"><span>'+esc(q.name)+(q.ts?' · '+esc(both(q.ts.toDate())):'')+'</span><span class="qa-st'+(ans[q.id]?' ok':'')+'">'+(ans[q.id]?'✓ נענתה':'ממתינה לתשובה')+'</span></span><h2 style="font-size:22px">'+esc(q.title)+'</h2><p>'+esc(String(q.text).slice(0,160))+'</p></a>'}).join('')+'</div>':'<p class="hint">עדיין אין שאלות. אפשר לשאול ראשון.</p>'}).catch(function(){var el=document.getElementById('cql');if(el)el.textContent='לא ניתן לטעון.'})}
