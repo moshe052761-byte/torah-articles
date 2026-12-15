@@ -650,7 +650,7 @@ function cornerOf(slug){return CORN.find(function(c){return c.id===slug})}
 function canWrite(slug){return AU.owner||(AU.slug===slug&&!!AU.user)}
 if(auth)auth.onAuthStateChanged(async function(u){AU={user:u,email:u?String(u.email||'').toLowerCase():'',slug:'',owner:false};
  if(u){AU.owner=AU.email===OWNER_EMAIL&&u.emailVerified;try{var k=await db.collection('cornerKeys').doc(AU.email).get();if(k.exists)AU.slug=k.data().slug||''}catch(e){}}
- var st=document.getElementById('auSt');if(st)st.textContent=u?'(מחובר: '+AU.email+(AU.owner?' · מנהל':AU.slug?' · '+((cornerOf(AU.slug)||{}).name||''):'')+')':'';
+ var st=document.getElementById('auSt');if(st)st.textContent=u?'✓ מחובר':'';
  var h=decodeURIComponent(location.hash.slice(1));if(/^(c-|ca-|q-|login|admin|corners)/.test(h))route()});
 function gLogin(){var pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});return auth.signInWithPopup(pr)}
 function loginPage(){
