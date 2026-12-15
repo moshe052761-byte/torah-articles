@@ -360,11 +360,11 @@ function hEvents(d0){var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),
  return e}
 /* פרשת השבוע וזמני שבת בצפת (Hebcal.com) */
 var SHB='';
-function loadShabbat(){var k='shb_'+new Date().toDateString(),c=ls(k);if(c){SHB=c;drawBar();return}
+function loadShabbat(){var k='shb2_'+new Date().toDateString(),c=ls(k);if(c){SHB=c;drawBar();return}
  fetch('https://www.hebcal.com/shabbat?cfg=json&latitude=32.9646&longitude=35.4960&tzid=Asia/Jerusalem&i=on&M=on&leyning=off&lg=he').then(function(r){return r.json()}).then(function(j){
   var it=j.items||[],par=it.find(function(x){return x.category==='parashat'}),cn=it.find(function(x){return x.category==='candles'}),hv=it.find(function(x){return x.category==='havdalah'});
   function tm(x){return x?new Date(x.date).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'}):''}
-  var p=[];if(par)p.push('<b>'+esc(par.hebrew||par.title)+'</b>');if(cn)p.push('הדלקת נרות בצפת '+tm(cn));if(hv)p.push('צאת השבת '+tm(hv));
+  var p=[];if(par)p.push('<b>'+esc(par.hebrew||par.title)+'</b>');
   if(!p.length)return;SHB=p.join(' · ')+' <a href="https://www.hebcal.com" target="_blank" rel="noopener">(Hebcal)</a>';ls(k,SHB);drawBar()}).catch(function(){})}
 function vtxt(k){return cfg.showViews&&statsOk?' · 👁 '+(stats[k]||0).toLocaleString('he-IL')+' צפיות':''}
 function sideHtml(){var now=Date.now(),M=30*864e5,up=[];
