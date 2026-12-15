@@ -719,9 +719,11 @@ function caStatic(a,cname,cs){var url=SITE_URL+'ca/'+a.id+'.html',desc=String(a.
  var ld={"@context":"https://schema.org","@type":"Article","headline":a.title,"description":desc,"inLanguage":"he","author":{"@type":"Person","name":cname},"mainEntityOfPage":url};if(a.iso)ld.datePublished=a.iso;
  return shellPage({title:a.title,desc:desc,url:url,ld:ld,back:SITE_URL+'#ca-'+a.id,backTxt:'לקריאה באתר המלא ולתגובות',
   body:'<div class="meta">הפינה של '+escH(cname)+(a.date?' · '+escH(a.date):'')+'</div><h1>'+escH(a.title)+'</h1><article>'+txtParas(a.text)+'</article>'+cmtHtml(cs)})}
+var INK='095174801a5cc3699b21917e535c603d',CHG=[];
+function indexNow(urls){(urls||[]).forEach(function(u){try{fetch('https://api.indexnow.org/indexnow?url='+encodeURIComponent(u)+'&key='+INK+'&keyLocation='+encodeURIComponent(SITE_URL+INK+'.txt'),{mode:'no-cors'}).catch(function(){})}catch(e){}})}
 async function putIfNew(path,text,msg){var j=null;try{j=await api(path)}catch(e){}
  if(j&&j.content){try{if(j.content.replace(/\s/g,'')===b64(text).replace(/\s/g,''))return false}catch(e){}}
- await api(path,'PUT',{message:msg,content:b64(text),sha:j&&j.sha||undefined});return true}
+ await api(path,'PUT',{message:msg,content:b64(text),sha:j&&j.sha||undefined});if(/\.html$/.test(path))CHG.push(SITE_URL+path);return true}
 async function qaSeoItems(){var items=[],ans=[];try{var o=await rj('answers.json',[]);ans=Array.isArray(o.data)?o.data:[]}catch(e){ans=answers||[]}
  for(var i=0;i<ans.length;i++){var x=ans[i];if(!x.text||cfg.hidden.indexOf(x.q)>=0)continue;var q={id:x.q,title:x.title,text:x.question,name:x.name};
   try{var d=await db.collection('questions').doc(x.q).get();if(!d.exists)continue;var qd=d.data();if(qd.ts){q.iso=qd.ts.toDate().toISOString();q.date=both(qd.ts.toDate())}if(qd.text)q.text=qd.text}catch(e){}
@@ -742,7 +744,7 @@ async function seoQuick(kind,id){/* after answering or commenting: rebuild one p
   if(kind==='a'){var a=arts.find(function(x){return x.id===id});if(a){var d=pdate(a);if(d&&!a.iso)a.iso=d.toISOString();await putIfNew('a/'+id+'.html',staticPage(a,await seoParts(a),arts,d?hd(d)+' · '+gd(d):'',await threadCm(id)),'seo page')}}
   else{var it=items.find(function(x){return(kind==='q'&&x.kind==='q'&&x.q.id===id)||(kind==='c'&&x.kind==='ca'&&x.a.id===id)});if(it)await writeItem(it);
    else if(kind==='q'){try{await api('q/'+id+'.html').then(function(j){return api('q/'+id+'.html','DELETE',{message:'remove q page',sha:j.sha})})}catch(e){}}}
-  await putIfNew('sitemap.xml',sitemapXml(artLocs(),items.map(itemLoc)),'sitemap')}catch(e){console.warn('seo',e)}}
+  await putIfNew('sitemap.xml',sitemapXml(artLocs(),items.map(itemLoc)),'sitemap');setTimeout(function(){indexNow(CHG.splice(0))},60000)}catch(e){console.warn('seo',e)}}
 function sitemapXml(all,extra){var today=new Date().toISOString().slice(0,10);
  var u=[{loc:SITE_URL,pr:'1.0'}].concat((all||[]).map(function(a){return{loc:SITE_URL+'a/'+a.id+'.html',pr:'0.8',lm:(a.upd||a.iso||'').slice(0,10)}})).concat(extra||[]);
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+u.map(function(x){return ' <url><loc>'+x.loc+'</loc>'+(x.lm?'<lastmod>'+x.lm+'</lastmod>':'<lastmod>'+today+'</lastmod>')+'<priority>'+x.pr+'</priority></url>'}).join('\n')+'\n</urlset>\n'}
@@ -753,11 +755,11 @@ async function seoParts(a){var f=(a.files||[]).find(function(x){return /\.docx$/
  var dv=document.createElement('div');dv.innerHTML=a.html?cleanHtml(a.body||''):paras(a.body||'');var ps=[];dv.querySelectorAll('p,li,h2,h3,blockquote').forEach(function(e){var t=(e.textContent||'').replace(/\s+/g,' ').trim();if(t)ps.push(t)});
  if(!ps.length)String(a.body||'').split(/\n+/).forEach(function(t){t=t.trim();if(t)ps.push(t)});return{paras:ps,notes:[]}}
 async function buildSeo(id){var a=arts.find(function(x){return x.id===id});if(!a)return;var d=pdate(a);if(d&&!a.iso)a.iso=d.toISOString();
- var html=staticPage(a,await seoParts(a),arts,d?hd(d)+' · '+gd(d):'',await threadCm(id));await putText('a/'+id+'.html',html,'seo page');var it=[];try{it=await qaSeoItems()}catch(e){}await putText('sitemap.xml',sitemapXml(artLocs(),it.map(itemLoc)),'sitemap')}
+ var html=staticPage(a,await seoParts(a),arts,d?hd(d)+' · '+gd(d):'',await threadCm(id));await putText('a/'+id+'.html',html,'seo page');setTimeout(function(){indexNow([SITE_URL+'a/'+id+'.html',SITE_URL])},60000);var it=[];try{it=await qaSeoItems()}catch(e){}await putText('sitemap.xml',sitemapXml(artLocs(),it.map(itemLoc)),'sitemap')}
 async function seoAll(btn){var T=function(t){if(btn){btn.textContent=t}};if(btn)btn.disabled=true;ensTK();try{var items=await qaSeoItems(),tot=arts.length+items.length,n=0;
  for(var i=0;i<arts.length;i++){T('מעדכן '+(++n)+' מתוך '+tot+'...');var a=arts[i],d=pdate(a);if(d&&!a.iso)a.iso=d.toISOString();await putIfNew('a/'+a.id+'.html',staticPage(a,await seoParts(a),arts,d?hd(d)+' · '+gd(d):'',await threadCm(a.id)),'seo page')}
  for(var k=0;k<items.length;k++){T('מעדכן '+(++n)+' מתוך '+tot+'...');await writeItem(items[k])}
- await putIfNew('sitemap.xml',sitemapXml(artLocs(),items.map(itemLoc)),'sitemap');ls('seo_last',String(Date.now()));T('✓ עמודי גוגל עודכנו ('+arts.length+' מאמרים, '+items.length+' תשובות ומאמרי פינות)')}catch(e){T('העדכון נכשל: '+e.message)}if(btn)btn.disabled=false}
+ await putIfNew('sitemap.xml',sitemapXml(artLocs(),items.map(itemLoc)),'sitemap');ls('seo_last',String(Date.now()));var cg=CHG.splice(0);if(cg.length)setTimeout(function(){indexNow(cg)},60000);T('✓ עמודי גוגל עודכנו ('+arts.length+' מאמרים, '+items.length+' תשובות ומאמרי פינות)')}catch(e){T('העדכון נכשל: '+e.message)}if(btn)btn.disabled=false}
 function seoAuto(){/* once a day, quietly, when the owner opens the site */try{if(!ls('gh_token')||!db)return;var last=+(ls('seo_last')||0);if(Date.now()-last<20*3600*1000)return;ls('seo_last',String(Date.now()));setTimeout(function(){seoAll(null)},8000)}catch(e){}}
 setTimeout(seoAuto,15000);
 function shareBox(title,url){var t=encodeURIComponent(title+' – '+url),u=encodeURIComponent(url);
