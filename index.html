@@ -79,7 +79,7 @@ textarea{min-height:240px;line-height:1.7}
 .side{padding-top:14px}
 .subS p{font:13px/1.5 var(--sans);color:#5B667A;margin:2px 0 8px}.subS input{width:100%;box-sizing:border-box;padding:7px 10px;font-size:14px;margin:0 0 6px}.subS .btn{width:100%;margin:0;padding:7px;font-size:14px}.subS small{display:block;font:11.5px var(--sans);color:#8A93A6;margin-top:6px}
 .card.hidc{opacity:.6;border-style:dashed}.hidb{color:#7A1F5C;font-weight:700}
-.sidebox{margin:0 0 16px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 4px rgba(26,34,51,.05)}.side{position:sticky;top:16px}.sidebox .ni{padding:9px 0;border-top:1px solid #EEF1F6;font:14px/1.55 var(--sans);margin:0}.sidebox h3+.ni{border-top:0}.sidebox .ni a{color:var(--ink);text-decoration:none;font-weight:600;display:block}.sidebox .ni a:hover{color:#27408B;text-decoration:underline}.sidebox .ni .tag{font-size:11.5px;color:#8A93A6;margin:3px 0 0;text-transform:none;letter-spacing:0}.sidebox .nk{display:block;font-size:11.5px;color:#27408B;font-weight:600;margin-bottom:1px}.sidebox h3{font:700 15px var(--sans);color:#27408B;margin:0 0 4px;padding-bottom:9px;border-bottom:2px solid #EEF2FB}
+.sidebox{margin:0 0 16px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 4px rgba(26,34,51,.05)}.side{position:sticky;top:16px}.sidebox .ni{padding:9px 0;border-top:1px solid #EEF1F6;font:14px/1.55 var(--sans);margin:0}.sidebox h3+.ni{border-top:0}.sidebox .ni a{color:var(--ink);text-decoration:none;font-weight:600;display:block}.sidebox .ni a:hover{color:#27408B;text-decoration:underline}.sidebox .ni .tag{white-space:nowrap;font-size:11.5px;color:#8A93A6;margin:3px 0 0;text-transform:none;letter-spacing:0}.sidebox .nk{display:block;font-size:11.5px;color:#27408B;font-weight:600;margin-bottom:1px}.sidebox h3{font:700 15px var(--sans);color:#27408B;margin:0 0 4px;padding-bottom:9px;border-bottom:2px solid #EEF2FB}
 .ni{padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.6}.ni:first-of-type{border-top:0}
 .calh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;text-align:center;line-height:1.4}
 .calh b{font-size:14px}.calh .tag{font-size:12px}
@@ -368,7 +368,8 @@ var HF=null;try{HF=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month
 function hp(d){if(!HF)return null;try{var o={};HF.formatToParts(d).forEach(function(p){o[p.type]=p.value});return o}catch(e){return null}}
 function hd(d){var p=hp(d);if(!p)return '';return gq(gem(+p.day))+' ב'+p.month+' ה׳'+gq(gem((+p.year)%1000))}
 function hday(d){var p=hp(d);return p?gq(gem(+p.day)):''}
-function gd(d){return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' ('+d.toLocaleDateString('he-IL',{month:'long'})+')'}
+function gd(d){return d.getDate()+'/'+(d.getMonth()+1)+' · '+d.toLocaleDateString('he-IL',{month:'long'})+' '+d.getFullYear()}
+function sdate(d){if(!d||isNaN(d))return '';var h=hd(d).split(' ');if(h.length>2)h.pop();return h.join(' ')+' · '+d.getDate()+'/'+(d.getMonth()+1)}
 function both(d){return d&&!isNaN(d)?hd(d)+' · '+gd(d):''}
 function pdate(a){if(a.ts){var d=new Date(a.ts);if(!isNaN(d))return d}var m=String(a.date||'').match(/(\d+)\D+(\d+)\D+(\d+)/);if(m){var y=+m[3];if(y<100)y+=2000;var e=new Date(y,+m[2]-1,+m[1],12);if(!isNaN(e))return e}return null}
 function dsub(a){var d=pdate(a);return d?' · '+both(d):(a.date?' · '+esc(a.date):'')}
@@ -428,7 +429,7 @@ function sideHtml(){var now=Date.now(),M=30*864e5,up=[];
  var lk=links.filter(function(l){return /^https?:\/\//i.test(l.url||'')});
  var sub=S.notifyUrl?'<div class="panel sidebox subS" id="subS"><h3>📬 עדכונים במייל</h3><p>מאמר חדש או תשובה של הרב? נשלח לכם מייל.</p><input id="ssem" type="email" dir="ltr" placeholder="המייל שלכם" maxlength="120" autocomplete="email" aria-label="מייל לקבלת עדכונים"><button class="btn" id="ssgo">הרשמה</button><small id="ssmsg">המייל לא יפורסם. אפשר להסיר בכל עת.</small></div>':'';
  if(!up.length&&!lk.length&&!sub)return '';
- return '<aside class="side">'+(up.length?'<div class="panel sidebox"><h3>🔔 עדכונים</h3>'+up.slice(0,6).map(function(n){return '<div class="ni">'+n.h+'<div class="tag">'+esc(both(n.t))+'</div></div>'}).join('')+'</div>':'')+(lk.length?'<div class="panel sidebox"><h3>🔗 קישורים מומלצים</h3>'+lk.map(function(l){return '<div class="ni"><a href="'+esc(l.url)+'" target="_blank" rel="noopener"><b>'+esc(l.title||l.url)+'</b></a>'+(l.desc?'<div class="tag">'+esc(l.desc)+'</div>':'')+'</div>'}).join('')+'</div>':'')+sub+'</aside>'}
+ return '<aside class="side">'+(up.length?'<div class="panel sidebox"><h3>🔔 עדכונים</h3>'+up.slice(0,6).map(function(n){return '<div class="ni">'+n.h+'<div class="tag">'+esc(sdate(n.t))+'</div></div>'}).join('')+'</div>':'')+(lk.length?'<div class="panel sidebox"><h3>🔗 קישורים מומלצים</h3>'+lk.map(function(l){return '<div class="ni"><a href="'+esc(l.url)+'" target="_blank" rel="noopener"><b>'+esc(l.title||l.url)+'</b></a>'+(l.desc?'<div class="tag">'+esc(l.desc)+'</div>':'')+'</div>'}).join('')+'</div>':'')+sub+'</aside>'}
 function article(a){
  var f=(a.files||[]).map(function(x){var u=encodeURI(x.path),k=kind(x);
   if(k==='image')return '<img src="'+u+'" alt="'+esc(x.name)+'">';
