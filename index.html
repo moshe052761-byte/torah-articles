@@ -78,6 +78,7 @@ textarea{min-height:240px;line-height:1.7}
 .dl2 a{color:var(--mut);font-size:12px}
 .side{padding-top:14px}
 .subS p{font:13px/1.5 var(--sans);color:#5B667A;margin:2px 0 8px}.subS input{width:100%;box-sizing:border-box;padding:7px 10px;font-size:14px;margin:0 0 6px}.subS .btn{width:100%;margin:0;padding:7px;font-size:14px}.subS small{display:block;font:11.5px var(--sans);color:#8A93A6;margin-top:6px}
+.card.hidc{opacity:.6;border-style:dashed}.hidb{color:#7A1F5C;font-weight:700}
 .sidebox{margin:0 0 16px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 4px rgba(26,34,51,.05)}.side{position:sticky;top:16px}.sidebox .ni{padding:9px 0;border-top:1px solid #EEF1F6;font:14px/1.55 var(--sans);margin:0}.sidebox h3+.ni{border-top:0}.sidebox .ni a{color:var(--ink);text-decoration:none;font-weight:600;display:block}.sidebox .ni a:hover{color:#27408B;text-decoration:underline}.sidebox .ni .tag{font-size:11.5px;color:#8A93A6;margin:3px 0 0;text-transform:none;letter-spacing:0}.sidebox .nk{display:block;font-size:11.5px;color:#27408B;font-weight:600;margin-bottom:1px}.sidebox h3{font:700 15px var(--sans);color:#27408B;margin:0 0 4px;padding-bottom:9px;border-bottom:2px solid #EEF2FB}
 .ni{padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.6}.ni:first-of-type{border-top:0}
 .calh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;text-align:center;line-height:1.4}
@@ -177,22 +178,25 @@ async function load(){try{var r=await fetch('articles.json?'+Date.now());arts=r.
  try{var ar=await fetch('answers.json?'+Date.now());if(ar.ok){answers=await ar.json();if(!Array.isArray(answers))answers=[]}}catch(e){}
  try{var nr=await fetch('news.json?'+Date.now());if(nr.ok){news=await nr.json();if(!Array.isArray(news))news=[]}}catch(e){}
  try{var lr=await fetch('links.json?'+Date.now());if(lr.ok){links=await lr.json();if(!Array.isArray(links))links=[]}}catch(e){}
- ALLARTS=arts;applyHide();applyS();drawBar();loadShabbat();
+ ALLARTS=arts;applyHide();applyS();drawBar();loadShabbat();freshHide();
  try{var c=await fetch('config.json?'+Date.now());if(c.ok){var j=await c.json();cfg.showViews=!!j.showViews;cfg.hidden=j.hidden||[];cfg.okImg=j.okImg||[]}}catch(e){}
  if(cfg.showViews||ls('gh_token'))await loadStats();
  if(!ls('gh_token'))bump('site');
  await loadCorners();drawBar();route();checkNew();if(ls('gh_token'))qaLoad().then(function(){drawABar(decodeURIComponent(location.hash.slice(1)))}).catch(function(){})}
 var ALLARTS=null;function isHid(a){return !!(S.hideAll||(S.hideT||[]).indexOf(a.topic||'כללי')>=0)}
 function applyHide(){if(!ALLARTS)return;arts=isAdm()?ALLARTS:ALLARTS.filter(function(a){return !isHid(a)})}
+function freshHide(){if(!ls('gh_token'))return;try{ensTK();rj('settings.json',{}).then(function(o){var d=o.data||{},nt=Array.isArray(d.hideTopics)?d.hideTopics:[],na=!!d.hideAll;
+ if(JSON.stringify(nt)===JSON.stringify(S.hideT||[])&&na===!!S.hideAll)return;S.hideT=nt;S.hideAll=na;applyHide();redrawHide()}).catch(function(){})}catch(e){}}
+function redrawHide(){var h=decodeURIComponent(location.hash.slice(1));drawABar(h);var pn=document.getElementById('ap-hide');if(pn){var w=document.createElement('div');w.innerHTML=hidePanel();pn.replaceWith(w.firstChild);wireHide()}else if(!h||h==='all')home()}
 function hidePanel(){var tl=[];(S.topics||[]).concat((ALLARTS||arts).map(function(a){return a.topic||'כללי'})).forEach(function(t){t=String(t||'').trim();if(t&&tl.indexOf(t)<0)tl.push(t)});var on=S.hideAll||(S.hideT||[]).length;
  return '<div class="panel" id="ap-hide"><h2>🛡️ הסתרה זמנית מהגולשים</h2><p class="hint" style="margin:0 0 8px">למשל לפני בדיקה של נטפרי. מה שמסומן לא יופיע לגולשים: לא בעמוד הבית, לא בחיפוש ולא בעדכונים. אתה ממשיך לראות הכל (מסומן ב-🛡️). כדי לראות את האתר כמו גולש, לחץ למעלה על "🙈 הסתר".</p>'+
  '<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="hdall" style="width:auto"'+(S.hideAll?' checked':'')+'> להסתיר את כל המאמרים</label>'+
  tl.map(function(t){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" data-hdt="'+esc(t)+'" style="width:auto"'+((S.hideT||[]).indexOf(t)>=0?' checked':'')+'> להסתיר את הנושא: <b>'+esc(t)+'</b> ('+(ALLARTS||arts).filter(function(a){return(a.topic||'כללי')===t}).length+' מאמרים)</label>'}).join('')+
- '<button class="btn" id="hdsave" style="margin-top:10px">שמירה</button> <span class="msg" id="hdmsg">'+(on?'⚠️ כרגע יש הסתרה פעילה.':'כרגע הכל גלוי לגולשים.')+'</span></div>'}
+ '<button class="btn" id="hdsave" style="margin-top:10px">שמירה</button> <span class="msg" id="hdmsg">'+(on?'⚠️ כרגע יש הסתרה פעילה: הגולשים לא רואים את מה שמסומן. אצלך המאמרים האלה מופיעים חיוורים עם 🛡️.':'כרגע הכל גלוי לגולשים.')+'</span></div>'}
 function wireHide(){var b=document.getElementById('hdsave');if(!b)return;b.onclick=async function(){var m=document.getElementById('hdmsg');b.disabled=true;m.textContent='שומר...';
  try{ensTK();var o=await rj('settings.json',{});o.data=o.data||{};var ht=[];document.querySelectorAll('[data-hdt]').forEach(function(c){if(c.checked)ht.push(c.getAttribute('data-hdt'))});
   o.data.hideTopics=ht;o.data.hideAll=document.getElementById('hdall').checked;await wj('settings.json',o,'hide topics');S.hideT=ht;S.hideAll=o.data.hideAll;
-  m.textContent=(ht.length||S.hideAll)?'✓ נשמר. ההסתרה תופעל לגולשים בעוד כדקה.':'✓ נשמר. הכל גלוי שוב לגולשים בעוד כדקה.'}catch(e){m.textContent='השמירה נכשלה: '+e.message}b.disabled=false}}
+  applyHide();redrawHide();var m2=document.getElementById('hdmsg');if(m2)m2.textContent=(ht.length||S.hideAll)?'✓ נשמר. אצלך המאמרים המוסתרים מופיעים חיוורים עם 🛡️. אצל הגולשים הם ייעלמו תוך דקה-שתיים (זה זמן העדכון של השרת של גיטהאב, ואי אפשר לקצר אותו).':'✓ נשמר. הכל יחזור להופיע אצל הגולשים תוך דקה-שתיים.'}catch(e){m.textContent='השמירה נכשלה: '+e.message}b.disabled=false}}
 function isAdm(){return !!ls('gh_token')&&ls('abar_off')!=='1'}
 function drawABar(h){var b=document.getElementById('abar');if(!b)return;h=h||'';if(h.indexOf('admin')===0||h==='login')ls('abar_off',null);var off=ls('abar_off')==='1';document.body.classList.toggle('priv',off);var rs=document.getElementById('arest');if(ls('gh_token')&&off){if(!rs){rs=document.createElement('button');rs.id='arest';rs.type='button';rs.textContent='⚙';rs.title='החזרת שורת הניהול';rs.onclick=function(){ls('abar_off',null);applyHide();drawABar(decodeURIComponent(location.hash.slice(1)));if(typeof route==='function')route()};document.body.appendChild(rs)}}else if(rs)rs.remove();if(!ls('gh_token')||off){b.innerHTML='';b.style.display='none';return}
  var pend=(QS||[]).filter(function(q){return !ansOf(q.id)&&cfg.hidden.indexOf(q.id)<0}).length,live=liveNow().length;
@@ -257,7 +261,7 @@ function route(){var h=decodeURIComponent(location.hash.slice(1));window.scrollT
  if(h.indexOf('a-')===0){var a=arts.find(function(x){return x.id===h.slice(2)});if(a)return article(a)}
  home()}
 window.addEventListener('hashchange',route);
-function card(a,sn){var ws=Q.trim()?nrm(Q).split(' '):[];return '<a class="card" href="#a-'+esc(a.id)+'"><span class="tag">'+hl(a.topic,ws)+(S.showDates!==false?dsub(a):'')+vtxt('a_'+a.id)+'</span><h2>'+hl(a.title,ws)+'</h2><p>'+hl(a.summary,ws)+'</p>'+(sn?'<div class="snip">'+hl(sn,ws)+'</div>':'')+'</a>'}
+function card(a,sn){var ws=Q.trim()?nrm(Q).split(' '):[],hd=isAdm()&&isHid(a);return '<a class="card'+(hd?' hidc':'')+'" href="#a-'+esc(a.id)+'"><span class="tag">'+(hd?'<b class="hidb">🛡️ מוסתר מהגולשים</b> ':'')+hl(a.topic,ws)+(S.showDates!==false?dsub(a):'')+vtxt('a_'+a.id)+'</span><h2>'+hl(a.title,ws)+'</h2><p>'+hl(a.summary,ws)+'</p>'+(sn?'<div class="snip">'+hl(sn,ws)+'</div>':'')+'</a>'}
 function home(){
  var side=sideHtml();
  var tops=['הכול'];arts.forEach(function(a){if(a.topic&&tops.indexOf(a.topic)<0)tops.push(a.topic)});
