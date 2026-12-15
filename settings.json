@@ -14,5 +14,9 @@
  "aiOn": true,
  "rcKey": "6LfheUguAAAAAD1lY8wQ9XRPCHUK0HTIVc5kO9NO",
  "aiModel": "gemini-3.5-flash-lite",
- "notifyUrl": "https://script.google.com/macros/s/AKfycbxbFHoP4jKhO3u_NWniFSrVGGmdBvVELJ0hIQiYHRLvfbk90oxey694vmH965xslfpBbw/exec"
+ "notifyUrl": "https://script.google.com/macros/s/AKfycbxbFHoP4jKhO3u_NWniFSrVGGmdBvVELJ0hIQiYHRLvfbk90oxey694vmH965xslfpBbw/exec",
+ "hideTopics": [
+  "על עמך יערימו סוד"
+ ],
+ "hideAll": false
 }
