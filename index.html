@@ -104,9 +104,12 @@ nav.top a{font:500 15px var(--sans);padding:7px 14px;border-radius:99px;color:va
 nav.top a.bell{background:#FCEBEB;color:#A32D2D;border-color:#F09595;font-weight:600}
 nav.top a.live{background:#EAF3DE;color:#27500A;border-color:#97C459;font-weight:600}
 #abar{background:#7A1F5C;color:#fff;font:500 14px var(--sans)}
-#abar .wrap{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding-top:6px;padding-bottom:6px}
-#abar .ahide{font:inherit;color:#fff;cursor:pointer;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.5);background:transparent;white-space:nowrap}body.priv #auSt{display:none}
-#abar a{color:#fff;text-decoration:none;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}
+#abar .wrap{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;padding-top:5px;padding-bottom:5px;max-width:none;overflow-x:auto;scrollbar-width:thin}
+.subx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px;max-width:720px}.subx span{font:600 14px var(--sans);color:var(--ink)}.subx input{flex:1 1 180px;max-width:260px;padding:7px 12px;font-size:14px;margin:0}.subx .btn{padding:7px 16px;font-size:14px;margin:0}.subx small{flex-basis:100%;font:12px var(--sans);color:#8A93A6}
+#arest{position:fixed;bottom:10px;left:10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#7A1F5C;font-size:13px;line-height:24px;text-align:center;cursor:pointer;opacity:.6;z-index:50;padding:0}#arest:hover{opacity:1}
+@media(min-width:1320px){.home{margin-inline-end:-120px}}
+#abar .ahide{font:inherit;font-size:13px;color:#fff;cursor:pointer;padding:3px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.5);background:transparent;white-space:nowrap}body.priv #auSt{display:none}
+#abar a{color:#fff;text-decoration:none;padding:3px 9px;font-size:13px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}
 #abar a:hover{background:rgba(255,255,255,.26)}
 #abar .abt{margin-inline-end:6px;opacity:.85}
 #abar .actx{background:#F6C94C;color:#3a2a00;font-weight:600}
@@ -179,7 +182,7 @@ async function load(){try{var r=await fetch('articles.json?'+Date.now());arts=r.
  if(!ls('gh_token'))bump('site');
  await loadCorners();drawBar();route();checkNew();if(ls('gh_token'))qaLoad().then(function(){drawABar(decodeURIComponent(location.hash.slice(1)))}).catch(function(){})}
 function isAdm(){return !!ls('gh_token')&&ls('abar_off')!=='1'}
-function drawABar(h){var b=document.getElementById('abar');if(!b)return;h=h||'';if(h.indexOf('admin')===0||h==='login')ls('abar_off',null);var off=ls('abar_off')==='1';document.body.classList.toggle('priv',off);if(!ls('gh_token')||off){b.innerHTML='';b.style.display='none';return}
+function drawABar(h){var b=document.getElementById('abar');if(!b)return;h=h||'';if(h.indexOf('admin')===0||h==='login')ls('abar_off',null);var off=ls('abar_off')==='1';document.body.classList.toggle('priv',off);var rs=document.getElementById('arest');if(ls('gh_token')&&off){if(!rs){rs=document.createElement('button');rs.id='arest';rs.type='button';rs.textContent='⚙';rs.title='החזרת שורת הניהול';rs.onclick=function(){ls('abar_off',null);drawABar(decodeURIComponent(location.hash.slice(1)));if(typeof route==='function')route()};document.body.appendChild(rs)}}else if(rs)rs.remove();if(!ls('gh_token')||off){b.innerHTML='';b.style.display='none';return}
  var pend=(QS||[]).filter(function(q){return !ansOf(q.id)&&cfg.hidden.indexOf(q.id)<0}).length,live=liveNow().length;
  var it=[['admin-add','✍️ מאמר חדש'],['admin-qa','❓ שאלות'+(pend?' <span class="abn">'+pend+'</span>':'')],['admin-new','🔔 חדש באתר'+(NEWS.n?' <span class="abn">'+NEWS.n+'</span>':'')],['admin-live','🟢 מי באתר'+(live?' <span class="abn">'+live+'</span>':'')],['admin-stats','💬 תגובות וצפיות'],['admin-arts','📚 מאמרים'],['admin-news','📢 עדכונים'],['admin-links','🔗 קישורים'],['admin-corn','👥 פינות'],['admin-ext','🔎 חיפוש באתרים'],['admin-set','⚙️ הגדרות'],['login','🔑 כניסת כותבים']];
  var ctx='';if(h.indexOf('a-')===0)ctx='<a class="actx" href="#admin-edit-'+esc(h.slice(2))+'">✏️ עריכת המאמר הזה</a>';else if(h.indexOf('q-')===0)ctx='<a class="actx" href="#admin-qa">✍️ לענות על השאלה</a>';
@@ -357,7 +360,7 @@ function dlines(a){if(S.showDates===false)return '';var d=pdate(a);if(!d)return 
  return '<div class="tag" style="margin-top:4px">פורסם: '+esc(both(d))+(a.upd&&!a.hideUpd?'<br>עודכן לאחרונה: '+esc(both(new Date(a.upd))):'')+'</div>'}
 function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,function(u){return '<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>'}).replace(/\n/g,'<br>')}
 function drawSubAll(){var el=document.getElementById('subAll');if(!el||!S.notifyUrl||el._d)return;el._d=1;
- el.innerHTML='<div class="flw" style="margin:0 0 14px"><b>📬 לקבל מייל על כל מאמר חדש ועל כל תשובה חדשה של הרב</b><div class="sbar" style="margin-top:8px"><input id="saem" type="email" dir="ltr" placeholder="המייל שלכם" maxlength="120" autocomplete="email" aria-label="מייל לקבלת עדכונים"><button class="btn alt" id="sago">הרשמה לעדכונים</button></div><div class="hint" id="samsg">המייל לא יפורסם. בכל מייל יש קישור להסרה.</div></div>';
+ el.innerHTML='<div class="subx"><span>📬 קבלו מייל על כל מאמר ותשובה חדשים</span><input id="saem" type="email" dir="ltr" placeholder="המייל שלכם" maxlength="120" autocomplete="email" aria-label="מייל לקבלת עדכונים"><button class="btn alt" id="sago">הרשמה</button><small id="samsg">המייל לא יפורסם. בכל מייל יש קישור להסרה.</small></div>';
  var e=document.getElementById('saem');e.value=ls('c_mail')||'';
  document.getElementById('sago').onclick=async function(){var em=e.value.trim(),m=document.getElementById('samsg');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='כתובת המייל לא תקינה.';return}
   this.disabled=true;ls('c_mail',em);await notifyPost({action:'follow',thread:'*',email:em,title:'כל העדכונים באתר'});m.textContent='✓ נרשמת. תקבל מייל על כל מאמר חדש ועל כל תשובה של הרב.';this.disabled=false}}
