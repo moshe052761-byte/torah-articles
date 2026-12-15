@@ -96,6 +96,7 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 nav.top{display:flex;gap:6px;flex-wrap:wrap}
 nav.top a{font:500 15px var(--sans);padding:7px 14px;border-radius:99px;color:var(--ink);border:1px solid var(--line)}
 nav.top a.bell{background:#FCEBEB;color:#A32D2D;border-color:#F09595;font-weight:600}
+nav.top a.live{background:#EAF3DE;color:#27500A;border-color:#97C459;font-weight:600}
 nav.top a.on{background:var(--ac);color:var(--aci);border-color:var(--ac)}
 .sbar{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
 .sbar input{flex:1 1 260px;font-size:17px;padding:12px 16px;border-radius:99px;background:var(--s)}
@@ -111,6 +112,20 @@ mark{background:#FFE58A;color:inherit;padding:0 1px;border-radius:3px}
 @media(prefers-color-scheme:dark){.qa-st.ok{background:#173D27;color:#9BE0B4}}
 .ans{background:var(--s);border:1px solid var(--line);border-inline-start:4px solid var(--ac);border-radius:12px;padding:16px 20px;margin:18px 0}
 .ans h3{font-size:20px;margin-bottom:6px}
+.tbar{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.tb{font:500 14px var(--sans);min-width:34px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--s);color:var(--ink);cursor:pointer}
+.tb:hover{border-color:var(--ac)}
+.rte{max-height:50vh;font:17px/1.8 var(--sans)}
+.rte:empty::before{content:attr(data-ph);color:var(--mut)}
+.rte p,.ubody p{font:inherit;margin:0 0 8px}
+.rte blockquote,.ubody blockquote{margin:0 0 8px;padding-inline-start:12px;border-inline-start:3px solid var(--line);color:var(--mut)}
+.rti{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.rti img{max-width:100%;max-height:340px;border-radius:8px;border:1px solid var(--line);margin:0}
+.rti .vid{width:100%;max-width:560px;aspect-ratio:16/9;border:0;border-radius:8px}
+.rtim{position:relative;display:inline-block}.rtim img{max-height:110px}
+.rtim button{position:absolute;top:4px;left:4px;border:0;border-radius:99px;background:#000a;color:#fff;cursor:pointer;width:24px;height:24px}
+.art .c .ubody p{font:16px/1.7 var(--sans);margin:6px 0 0}
+.art .ubody{margin:6px 0}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -125,7 +140,7 @@ var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
-var db=null,stats={},cfg={showViews:false,hidden:[]};
+var db=null,stats={},cfg={showViews:false,hidden:[],okImg:[]};
 var S={name:'על עמך יערימו סוד',sub:'בירור (א) אמיתות ואמינות תורת הסוד, וגם הלכה ואקטואליה',heroT:'על עמך יערימו סוד',heroP:'מאמרים ומחשבות על תורת הסוד, הלכה ואקטואליה.',topics:null,showDates:true,aiOn:false,aiModel:'gemini-3.5-flash-lite',rcKey:'',notifyUrl:''};
 var answers=[],Q='';
 function applyS(){var l=document.getElementById('lg'),b=document.getElementById('sb');if(l)l.textContent=S.name;if(b)b.textContent=S.sub;document.title=S.name}
@@ -139,14 +154,36 @@ async function load(){try{var r=await fetch('articles.json?'+Date.now());arts=r.
  try{var nr=await fetch('news.json?'+Date.now());if(nr.ok){news=await nr.json();if(!Array.isArray(news))news=[]}}catch(e){}
  try{var lr=await fetch('links.json?'+Date.now());if(lr.ok){links=await lr.json();if(!Array.isArray(links))links=[]}}catch(e){}
  applyS();drawBar();loadShabbat();
- try{var c=await fetch('config.json?'+Date.now());if(c.ok){var j=await c.json();cfg.showViews=!!j.showViews;cfg.hidden=j.hidden||[]}}catch(e){}
+ try{var c=await fetch('config.json?'+Date.now());if(c.ok){var j=await c.json();cfg.showViews=!!j.showViews;cfg.hidden=j.hidden||[];cfg.okImg=j.okImg||[]}}catch(e){}
  if(cfg.showViews||ls('gh_token'))await loadStats();
  if(!ls('gh_token'))bump('site');
  drawBar();route();checkNew()}
 function drawNav(h){var el=document.getElementById('nav');if(!el)return;
  var it=[['','מאמרים'],['qa','שאל שאלה']];if(S.aiOn)it.push(['ai','🤖 שאל את הבינה המלאכותית']);
  var cur=h==='qa'||h.indexOf('q-')===0?'qa':h==='ai'?'ai':(h==='admin'?'x':'');
- el.innerHTML=it.map(function(x){return '<a href="#'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'>'+x[1]+'</a>'}).join('')+(ls('gh_token')&&NEWS.n?'<a href="#admin" class="bell" title="חדש באתר מאז הביקור הקודם שלך בניהול">🔔 '+NEWS.n+'</a>':'')}
+ el.innerHTML=it.map(function(x){return '<a href="#'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'>'+x[1]+'</a>'}).join('')+(ls('gh_token')&&NEWS.n?'<a href="#admin" class="bell" title="חדש באתר מאז הביקור הקודם שלך בניהול">🔔 '+NEWS.n+'</a>':'')+(ls('gh_token')?'<a href="#admin" id="lvn" class="live" style="display:none"></a>':'');if(ls('gh_token')){watchLive();drawLive()}}
+/* נוכחות חיה: מי באתר עכשיו ומה הוא עושה (אנונימי, בלי שום פרט מזהה) */
+var SID=null,PACT='',PPAGE='',PBASE='',PBP='',PLAST=0,PT=null;
+try{SID=sessionStorage.getItem('sid');if(!SID){SID='s'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem('sid',SID)}}catch(e){SID='s'+Math.random().toString(36).slice(2,12)}
+function presence(a,p,temp){if(!temp){PBASE=a;PBP=p||''}PACT=a;PPAGE=p||'';pushP(true)}
+function pushP(now){if(!db||ls('gh_token')||document.hidden)return;var t=Date.now();if(!now&&t-PLAST<30000)return;if(now&&t-PLAST<4000){clearTimeout(PT);PT=setTimeout(function(){pushP(true)},4000);return}PLAST=t;
+ db.collection('presence').doc(SID).set({a:String(PACT).slice(0,40),p:String(PPAGE).slice(0,120),ts:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){})}
+setInterval(function(){pushP(false)},40000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)pushP(true)});
+var PTYPE=null;
+document.addEventListener('input',function(e){var t=e.target,id=t.id||'',c=t.className||'',a='';
+ if(id==='ct')a='כותב תגובה';else if(/\brt\b/.test(c))a='כותב תשובה לתגובה';else if(id==='qx'||id==='qt')a='כותב שאלה לרב';else if(id==='aiq')a='שואל את הבינה המלאכותית';else if(id==='sq'||id==='qf')a='מחפש באתר';
+ if(!a)return;if(PACT!==a)presence(a,PBP,true);clearTimeout(PTYPE);PTYPE=setTimeout(function(){presence(PBASE,PBP)},25000)},true);
+/* תצוגה לבעל האתר */
+var LIVE=[],LIVEU=null;
+function watchLive(){if(!db||!ls('gh_token')||LIVEU)return;
+ function sub(){if(LIVEU)LIVEU();LIVEU=db.collection('presence').where('ts','>',firebase.firestore.Timestamp.fromMillis(Date.now()-3*60000)).onSnapshot(function(s){LIVE=[];s.forEach(function(d){var x=d.data();if(x.ts)LIVE.push(x)});drawLive()},function(){})}
+ sub();setInterval(sub,5*60000);setInterval(drawLive,15000)}
+function liveNow(){var now=Date.now();return LIVE.filter(function(x){return now-x.ts.toMillis()<100000}).sort(function(a,b){return b.ts.toMillis()-a.ts.toMillis()})}
+function drawLive(){var l=liveNow(),el=document.getElementById('lvx');
+ var nb=document.getElementById('lvn');if(nb){nb.textContent=l.length?'🟢 '+l.length+' באתר':'';nb.style.display=l.length?'':'none'}
+ if(!el)return;
+ el.innerHTML=l.length?l.map(function(x){var sec=Math.max(0,Math.round((Date.now()-x.ts.toMillis())/1000));return '<div class="ni">🟢 <b>'+esc(x.a)+'</b>'+(x.p?': '+esc(x.p):'')+' <small class="hint">(לפני '+(sec<60?sec+' שניות':Math.round(sec/60)+' דקות')+')</small></div>'}).join(''):'<p class="hint" style="margin:0">אין כרגע מבקרים באתר.</p>'}
 /* סימון לבעל האתר: שאלות ותגובות חדשות מאז הביקור הקודם (רק בדפדפן שמחובר לניהול) */
 var NEWS={n:0,q:[],c:[]};
 function checkNew(){if(!db||!ls('gh_token'))return Promise.resolve();
@@ -162,6 +199,7 @@ function drawNewBox(){var el=document.getElementById('nbx');if(!el)return;
   '<button class="btn alt" id="nseen">✓ קראתי, לאפס את הסימון</button>';
  document.getElementById('nseen').onclick=function(){ls('adm_seen',String(Date.now()));NEWS={n:0,q:[],c:[]};drawNav('admin');drawNewBox()}}
 function route(){var h=decodeURIComponent(location.hash.slice(1));window.scrollTo(0,0);drawNav(h);
+ if(h==='qa')presence('בעמוד "שאל שאלה"','');else if(h==='ai')presence('בעמוד הבינה המלאכותית','');else if(h.indexOf('q-')===0)presence('קורא שאלה','');else if(h.indexOf('a-')===0){var aa=arts.find(function(x){return x.id===h.slice(2)});presence('קורא מאמר',aa?aa.title:'')}else if(h!=='admin')presence('בעמוד הבית','');
  if(h==='admin')return admin();
  if(h==='qa')return qaList();
  if(h==='ai'&&S.aiOn)return aiPage();
@@ -368,26 +406,74 @@ async function loadStats(){stats={};statsOk=false;if(!db)return;try{var s=await 
 function bump(k){if(!db)return;try{if(sessionStorage.getItem('v_'+k))return;sessionStorage.setItem('v_'+k,'1')}catch(e){}
  stats[k]=(stats[k]||0)+1;
  var r=db.collection('stats').doc(k);r.update({views:firebase.firestore.FieldValue.increment(1)}).catch(function(){r.set({views:1}).catch(function(){})})}
-function commentsBox(){return '<section class="cm"><h2 id="ch">תגובות ודיון</h2><p class="hint" style="margin:0 0 10px">אפשר להגיב, ואפשר גם להשיב לתגובות של אחרים.</p><div id="cl" class="hint">טוען...</div><div class="panel"><label>שם</label><input id="cn" maxlength="40"><label>תגובה</label><textarea id="ct" maxlength="1000" style="min-height:110px"></textarea><button class="btn" id="cs">שליחת תגובה</button><div class="msg" id="cm"></div></div></section>'}
-function postComment(aid,parent,name,text,m,b,done){
+/* עורך עשיר לתגובות ולשאלות: הדגשה, קו תחתון, רשימות, קישורים, סרטונים, הדבקה מוורד/אוצר החכמה, ותמונות */
+var RT={};
+function rich(id,minH,ph){RT[id]={imgs:[]};
+ var b=function(c,t,l){return '<button type="button" class="tb" data-c="'+c+'" title="'+l+'" aria-label="'+l+'">'+t+'</button>'};
+ return '<div class="rtw"><div class="tbar" data-for="'+id+'">'+b('bold','<b>B</b>','מודגש')+b('italic','<i>I</i>','נטוי')+b('underline','<u>U</u>','קו תחתון')+b('insertUnorderedList','•','רשימה')+b('insertOrderedList','1.','רשימה ממוספרת')+b('quote','❝','ציטוט')+b('link','🔗 קישור','הוספת קישור')+b('video','🎬 סרטון','הוספת סרטון (קישור מיוטיוב, Vimeo או Google Drive)')+'<button type="button" class="tb" data-img="'+id+'" title="הוספת תמונה" aria-label="הוספת תמונה">🖼 תמונה</button>'+b('removeFormat','⌫','ניקוי עיצוב')+'<input type="file" accept="image/*" multiple hidden data-file="'+id+'"></div>'+
+  '<div id="'+id+'" class="ed rte" contenteditable="true" dir="rtl" role="textbox" aria-multiline="true" data-ph="'+esc(ph||'')+'" style="min-height:'+(minH||110)+'px"></div><div class="rti" id="'+id+'-im"></div></div>'}
+function wireRich(root){(root||document).querySelectorAll('.tbar').forEach(function(tb){if(tb._w)return;tb._w=1;var id=tb.getAttribute('data-for'),ed=document.getElementById(id);
+ tb.querySelectorAll('[data-c]').forEach(function(x){x.onmousedown=function(e){e.preventDefault()};x.onclick=function(){ed.focus();var c=x.getAttribute('data-c');
+  if(c==='quote')document.execCommand('formatBlock',false,'blockquote');
+  else if(c==='link'||c==='video'){var u=window.prompt(c==='video'?'הדביקו כאן קישור לסרטון (יוטיוב, Vimeo או Google Drive):':'הדביקו כאן את כתובת הקישור:','https://');if(!u)return;u=u.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;
+   var sel=window.getSelection();if(c==='link'&&sel&&!sel.isCollapsed)document.execCommand('createLink',false,u);else document.execCommand('insertHTML',false,'<a href="'+esc(u)+'">'+esc(c==='video'?'🎬 '+u:u)+'</a>&nbsp;')}
+  else document.execCommand(c,false,null)}});
+ var fi=tb.querySelector('[data-file]');tb.querySelector('[data-img]').onclick=function(){fi.click()};
+ fi.onchange=function(){Array.from(fi.files).forEach(function(f){addImg(id,f)});fi.value=''};
+ ed.addEventListener('paste',function(e){var cd=e.clipboardData;if(!cd)return;var fs=Array.from(cd.files||[]).filter(function(f){return /^image\//.test(f.type)});
+  var h=cd.getData('text/html'),t=cd.getData('text/plain');e.preventDefault();
+  if(fs.length)fs.forEach(function(f){addImg(id,f)});
+  if(!h&&!t)return;
+  var out=h?cleanHtml(h):(/^\s*https?:\/\/\S+\s*$/.test(t)?'<a href="'+esc(t.trim())+'">'+esc(t.trim())+'</a>&nbsp;':plain2html(t));document.execCommand('insertHTML',false,out)});
+ ed.addEventListener('drop',function(e){var fs=Array.from((e.dataTransfer||{}).files||[]).filter(function(f){return /^image\//.test(f.type)});if(fs.length){e.preventDefault();fs.forEach(function(f){addImg(id,f)})}})})}
+function addImg(id,f){var st=RT[id];if(!st)return;if(st.imgs.length>=3){alert('אפשר לצרף עד 3 תמונות.');return}
+ var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var mx=1200,q=0.72,url='';
+  for(var k=0;k<8;k++){var sc=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);url=c.toDataURL('image/jpeg',q);if(url.length<240000)break;mx=Math.round(mx*0.8);q=Math.max(0.5,q-0.05)}
+  if(url.length>=240000){alert('התמונה גדולה מדי.');return}st.imgs.push(url);drawImgs(id)};im.src=r.result};r.readAsDataURL(f)}
+function drawImgs(id){var el=document.getElementById(id+'-im'),st=RT[id];if(!el||!st)return;
+ el.innerHTML=st.imgs.map(function(u,i){return '<span class="rtim"><img src="'+u+'" alt="תמונה מצורפת"><button type="button" data-rm="'+i+'" aria-label="הסרת התמונה">✕</button></span>'}).join('')+(st.imgs.length?'<div class="hint">תמונות וסרטונים יופיעו באתר אחרי אישור הרב.</div>':'');
+ el.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){st.imgs.splice(+b.getAttribute('data-rm'),1);drawImgs(id)}})}
+function readRich(id){var ed=document.getElementById(id);if(!ed)return{text:'',html:'',imgs:[]};var html=cleanHtml(ed.innerHTML),text=(ed.innerText||'').replace(/\n{3,}/g,'\n\n').trim();
+ return{text:text,html:html,imgs:(RT[id]||{imgs:[]}).imgs.slice()}}
+function clearRich(id){var ed=document.getElementById(id);if(ed)ed.innerHTML='';if(RT[id]){RT[id].imgs=[];drawImgs(id)}}
+function vidEmbed(u){var m;
+ if((m=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/)))return 'https://www.youtube-nocookie.com/embed/'+m[1];
+ if((m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/)))return 'https://player.vimeo.com/video/'+m[1];
+ if((m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)))return 'https://drive.google.com/file/d/'+m[1]+'/preview';
+ return ''}
+function showBody(o,docId){var ok=cfg.okImg.indexOf(docId)>=0,own=!!ls('gh_token');
+ var h=o.html?cleanHtml(o.html):'<p>'+linkify(o.text||'')+'</p>';
+ var d=document.createElement('div');d.innerHTML=h;var vids=[];
+ d.querySelectorAll('a[href]').forEach(function(a){var e=vidEmbed(a.getAttribute('href')||'');if(e&&vids.indexOf(e)<0)vids.push(e)});
+ h=d.innerHTML;
+ var im=Array.isArray(o.imgs)?o.imgs.filter(function(u){return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)}):[];
+ var media=im.map(function(u){return '<img src="'+u+'" alt="תמונה" loading="lazy">'}).join('')+vids.slice(0,3).map(function(e){return '<iframe class="vid" src="'+esc(e)+'" title="סרטון" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'}).join('');
+ var n=im.length+Math.min(3,vids.length);
+ if(n){if(ok||own)h+='<div class="rti">'+media+'</div>'+(!ok?'<div class="hint">(עדיין לא אושר, ורק אתה רואה את זה)</div>':'');
+  else h+='<div class="hint">🖼 '+n+' '+(n>1?'תמונות/סרטונים ממתינים':'תמונה/סרטון ממתין')+' לאישור הרב</div>'}
+ return '<div class="ubody">'+h+'</div>'}
+function needsOk(o){return (Array.isArray(o.imgs)&&o.imgs.length>0)||(function(){var t=String(o.html||o.text||'');return /youtu\.?be|vimeo\.com|drive\.google\.com\/file/.test(t)})()}
+function commentsBox(){return '<section class="cm"><h2 id="ch">תגובות ודיון</h2><p class="hint" style="margin:0 0 10px">אפשר להגיב, ואפשר גם להשיב לתגובות של אחרים.</p><div id="cl" class="hint">טוען...</div><div class="panel"><label>שם</label><input id="cn" maxlength="40"><label>תגובה</label>'+rich('ct',110,'כתבו כאן. אפשר להדביק מוורד או מאוצר החכמה, להדגיש, לצרף קישורים, סרטונים ותמונות')+'<button class="btn" id="cs">שליחת תגובה</button><div class="msg" id="cm"></div></div></section>'}
+function postComment(aid,parent,name,rd,m,b,done){var text=rd.text;
  if(!db){m.textContent='התגובות אינן זמינות כרגע.';return}
- if(!name||!text){m.textContent='צריך למלא שם ותגובה.';return}
+ if(!name||(!text&&!rd.imgs.length)){m.textContent='צריך למלא שם ותגובה.';return}
+ if(text.length>5000){m.textContent='התגובה ארוכה מדי (עד 5000 תווים).';return}
  if(Date.now()-(+ls('c_last')||0)<30000){m.textContent='אפשר לשלוח תגובה אחת כל חצי דקה.';return}
- b.disabled=true;var o={article:aid,name:name,text:text,ts:firebase.firestore.FieldValue.serverTimestamp()};if(parent)o.parent=parent;
+ b.disabled=true;var o={article:aid,name:name,text:text||'(תמונה)',ts:firebase.firestore.FieldValue.serverTimestamp()};if(parent)o.parent=parent;if(rd.html&&rd.html.length<=40000)o.html=rd.html;if(rd.imgs.length)o.imgs=rd.imgs;
  db.collection('comments').add(o).then(function(){ls('c_name',name);ls('c_last',String(Date.now()));m.textContent='נשלח.';b.disabled=false;done()}).catch(function(e){m.textContent='השליחה נכשלה'+(e&&e.code?' ('+e.code+')':'')+', נסה שוב.';b.disabled=false})}
-function wireComments(id){var n=document.getElementById('cn');n.value=ls('c_name')||'';showComments(id);
- document.getElementById('cs').onclick=function(){var t=document.getElementById('ct');postComment(id,null,n.value.trim(),t.value.trim(),document.getElementById('cm'),this,function(){t.value='';showComments(id)})}}
+function wireComments(id){var n=document.getElementById('cn');n.value=ls('c_name')||'';showComments(id);wireRich(app);
+ document.getElementById('cs').onclick=function(){postComment(id,null,n.value.trim(),readRich('ct'),document.getElementById('cm'),this,function(){clearRich('ct');showComments(id)})}}
 function openReply(aid,pid){var box=document.getElementById('rf-'+pid);if(!box)return;if(box.innerHTML){box.innerHTML='';return}
- box.innerHTML='<div class="panel" style="margin:6px 28px 14px"><label>שם</label><input class="rn" maxlength="40"><label>תשובה</label><textarea class="rt" maxlength="1000" style="min-height:80px"></textarea><button class="btn rs">שליחת תשובה</button><div class="msg rm"></div></div>';
- var n=box.querySelector('.rn'),t=box.querySelector('.rt'),b=box.querySelector('.rs'),m=box.querySelector('.rm');n.value=ls('c_name')||'';
- b.onclick=function(){postComment(aid,pid,n.value.trim(),t.value.trim(),m,b,function(){showComments(aid)})}}
+ box.innerHTML='<div class="panel" style="margin:6px 28px 14px"><label>שם</label><input class="rn" maxlength="40"><label>תשובה</label>'+rich('rt_'+pid,80,'')+'<button class="btn rs">שליחת תשובה</button><div class="msg rm"></div></div>';
+ var n=box.querySelector('.rn'),b=box.querySelector('.rs'),m=box.querySelector('.rm');n.value=ls('c_name')||'';wireRich(box);
+ b.onclick=function(){postComment(aid,pid,n.value.trim(),readRich('rt_'+pid),m,b,function(){showComments(aid)})}}
 function showComments(id){var l=document.getElementById('cl');if(!l)return;if(!db){l.textContent='התגובות אינן זמינות כרגע.';return}
  db.collection('comments').where('article','==',id).get().then(function(s){var a=[];s.forEach(function(d){var c=d.data();c.id=d.id;if(cfg.hidden.indexOf(d.id)<0)a.push(c)});
   a.sort(function(x,y){return(x.ts?x.ts.seconds:9e9)-(y.ts?y.ts.seconds:9e9)});
   var top=a.filter(function(c){return !c.parent}),ids={};top.forEach(function(c){ids[c.id]=1});
   var rp=a.filter(function(c){return c.parent&&ids[c.parent]}),h2=document.getElementById('ch');
   if(h2)h2.textContent='תגובות ודיון'+(top.length+rp.length?' ('+(top.length+rp.length)+')':'');
-  function one(c,isR){return '<div class="c'+(isR?' r':'')+'"><b>'+esc(c.name)+'</b> <small>'+(c.ts?esc(both(c.ts.toDate())):'')+'</small><p>'+esc(c.text).replace(/\n/g,'<br>')+'</p>'+(isR?'':'<button class="btn alt rb" data-p="'+esc(c.id)+'">השב</button>')+'</div>'}
+  function one(c,isR){return '<div class="c'+(isR?' r':'')+'"><b>'+esc(c.name)+'</b> <small>'+(c.ts?esc(both(c.ts.toDate())):'')+'</small>'+showBody(c,c.id)+(isR?'':'<button class="btn alt rb" data-p="'+esc(c.id)+'">השב</button>')+'</div>'}
   l.className='';
   l.innerHTML=top.length?top.map(function(c){return one(c,false)+rp.filter(function(r){return r.parent===c.id}).map(function(r){return one(r,true)}).join('')+'<div id="rf-'+esc(c.id)+'"></div>'}).join(''):'<span class="hint">אין תגובות עדיין. אפשר להיות הראשון.</span>';
   l.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){openReply(id,b.getAttribute('data-p'))}})
@@ -401,8 +487,9 @@ async function drawStats(){var el=document.getElementById('st');if(!el)return;if
  var cc=document.getElementById('cc');
  try{var s=await db.collection('comments').orderBy('ts','desc').limit(100).get(),rows=[];
   s.forEach(function(d){var c=d.data(),t=arts.find(function(x){return x.id===c.article});
-   rows.push('<div class="row" style="align-items:flex-start"><span><b>'+esc(c.name)+'</b> על '+esc(t?t.title:(String(c.article).indexOf('q_')===0?'שאלה לרב':'(מאמר שנמחק)'))+(c.parent?' (תשובה)':'')+'<br>'+esc(c.text)+'</span><button class="btn alt" style="margin:0;white-space:nowrap" data-h="'+d.id+'">'+(cfg.hidden.indexOf(d.id)>=0?'בטל הסתרה':'הסתרה')+'</button></div>')});
+   rows.push('<div class="row" style="align-items:flex-start"><span><b>'+esc(c.name)+'</b> על '+esc(t?t.title:(String(c.article).indexOf('q_')===0?'שאלה לרב':'(מאמר שנמחק)'))+(c.parent?' (תשובה)':'')+'<br>'+(needsOk(c)?showBody(c,d.id)+(cfg.okImg.indexOf(d.id)<0?'<button class="btn" style="margin:4px 0" data-ok="'+d.id+'">✓ אישור התמונות/הסרטונים</button>':'<span class="qa-st ok">תמונות אושרו</span>'):esc(c.text))+'</span><button class="btn alt" style="margin:0;white-space:nowrap" data-h="'+d.id+'">'+(cfg.hidden.indexOf(d.id)>=0?'בטל הסתרה':'הסתרה')+'</button></div>')});
   cc.innerHTML=rows.length?rows.join(''):'<p class="hint">אין תגובות.</p>';
+  wireOk(cc,drawStats);
   cc.querySelectorAll('[data-h]').forEach(function(b){b.onclick=async function(){var id=b.getAttribute('data-h');try{var o=await readCfg(),i=o.c.hidden.indexOf(id);if(i<0)o.c.hidden.push(id);else o.c.hidden.splice(i,1);await writeCfg(o,'hide comment');cfg.hidden=o.c.hidden;drawStats()}catch(e){say('הפעולה נכשלה: '+e.message)}}})
  }catch(e){cc.textContent='לא ניתן לטעון תגובות: '+e.message}}
 /* בינה מלאכותית (Firebase AI Logic + Gemini) */
@@ -500,19 +587,20 @@ function qaLoad(force){if(QS&&!force)return Promise.resolve(QS);if(!db)return Pr
 function ansOf(id){return answers.find(function(x){return x.q===id})}
 function qaList(){
  app.innerHTML='<section class="art wide"><h1 style="margin-top:0">שאל שאלה</h1><p class="hint" style="font-size:16px">אפשר לשאול את הרב שאלה. השאלה והתשובה יפורסמו כאן, וכל אחד יוכל להגיב ולהשתתף בדיון.</p>'+
-  '<div class="panel"><h2 style="font-size:22px">שאלה חדשה</h2><label for="qn">שם</label><input id="qn" maxlength="40"><label for="qt">נושא השאלה <span class="hint">(בקצרה)</span></label><input id="qt" maxlength="120"><label for="qx">השאלה</label><textarea id="qx" maxlength="3000" style="min-height:130px"></textarea>'+(S.notifyUrl?'<label for="qe">מייל <span class="hint">(לא חובה. לא יפורסם. נשלח אליך מייל כשהרב ישיב)</span></label><input id="qe" type="email" dir="ltr" maxlength="120" autocomplete="email">':'')+'<p class="hint" style="margin:8px 0 0">השאלה תפורסם באתר עם השם שכתבת'+(S.notifyUrl?' (בלי המייל)':'')+'.</p><button class="btn" id="qs">שליחת השאלה</button>'+(S.aiOn?' <button class="btn alt" id="qai">🤖 לבדוק קודם מה כתוב במאמרים</button>':'')+'<div class="msg" id="qm"></div><div id="qaip"></div></div>'+
+  '<div class="panel"><h2 style="font-size:22px">שאלה חדשה</h2><label for="qn">שם</label><input id="qn" maxlength="40"><label for="qt">נושא השאלה <span class="hint">(בקצרה)</span></label><input id="qt" maxlength="120"><label>השאלה</label>'+rich('qx',150,'כתבו את השאלה. אפשר להדביק מקורות מוורד או מאוצר החכמה, להדגיש, לצרף קישורים, סרטונים ותמונות')+(S.notifyUrl?'<label for="qe">מייל <span class="hint">(לא חובה. לא יפורסם. נשלח אליך מייל כשהרב ישיב)</span></label><input id="qe" type="email" dir="ltr" maxlength="120" autocomplete="email">':'')+'<p class="hint" style="margin:8px 0 0">השאלה תפורסם באתר עם השם שכתבת'+(S.notifyUrl?' (בלי המייל)':'')+'.</p><button class="btn" id="qs">שליחת השאלה</button>'+(S.aiOn?' <button class="btn alt" id="qai">🤖 לבדוק קודם מה כתוב במאמרים</button>':'')+'<div class="msg" id="qm"></div><div id="qaip"></div></div>'+
   '<input id="qf" type="search" placeholder="חיפוש בשאלות" style="margin:6px 0 4px;border-radius:99px;background:var(--s)"><div id="ql" class="hint">טוען...</div></section>';
  var n=document.getElementById('qn');n.value=ls('c_name')||'';
- document.getElementById('qs').onclick=function(){var b=this,m=document.getElementById('qm'),name=n.value.trim(),title=v('qt').trim(),text=v('qx').trim();
+ document.getElementById('qs').onclick=function(){var b=this,m=document.getElementById('qm'),name=n.value.trim(),title=v('qt').trim(),rd=readRich('qx'),text=rd.text;
   if(!db){m.textContent='לא ניתן לשלוח כרגע.';return}
-  if(!name||!title||!text){m.textContent='צריך למלא שם, נושא ושאלה.';return}
+  if(!name||!title||(!text&&!rd.imgs.length)){m.textContent='צריך למלא שם, נושא ושאלה.';return}
+  if(text.length>10000){m.textContent='השאלה ארוכה מדי (עד 10,000 תווים).';return}
   if(Date.now()-(+ls('c_last')||0)<30000){m.textContent='אפשר לשלוח פעם בחצי דקה.';return}
   var em=((document.getElementById('qe')||{}).value||'').trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='כתובת המייל לא תקינה.';return}
-  b.disabled=true;db.collection('questions').add({name:name,title:title,text:text,ts:firebase.firestore.FieldValue.serverTimestamp()}).then(async function(d){ls('c_name',name);ls('c_last',String(Date.now()));QS=null;if(em){ls('c_mail',em);await notifyPost({action:'register',qid:d.id,email:em,title:title,name:name})}location.hash='q-'+d.id})
+  b.disabled=true;db.collection('questions').add((function(){var qo={name:name,title:title,text:text||'(תמונה)',ts:firebase.firestore.FieldValue.serverTimestamp()};if(rd.html&&rd.html.length<=60000)qo.html=rd.html;if(rd.imgs.length)qo.imgs=rd.imgs;return qo})()).then(async function(d){ls('c_name',name);ls('c_last',String(Date.now()));QS=null;if(em){ls('c_mail',em);await notifyPost({action:'register',qid:d.id,email:em,title:title,name:name})}location.hash='q-'+d.id})
   .catch(function(e){m.textContent='השליחה נכשלה'+(e&&e.code?' ('+e.code+')':'')+', נסו שוב.';b.disabled=false})};
- document.getElementById('qf').oninput=drawQL;
+ document.getElementById('qf').oninput=drawQL;wireRich(app);
  var qe=document.getElementById('qe');if(qe)qe.value=ls('c_mail')||'';
- var qai=document.getElementById('qai');if(qai)qai.onclick=function(){var t=(v('qt')+' '+v('qx')).trim();if(t.length<5){document.getElementById('qm').textContent='כתבו קודם את השאלה.';return}aiAnswerInto(document.getElementById('qaip'),t,qai)};
+ var qai=document.getElementById('qai');if(qai)qai.onclick=function(){var t=(v('qt')+' '+readRich('qx').text).trim();if(t.length<5){document.getElementById('qm').textContent='כתבו קודם את השאלה.';return}aiAnswerInto(document.getElementById('qaip'),t,qai)};
  qaLoad(true).then(drawQL).catch(function(e){var l=document.getElementById('ql');if(l)l.textContent='לא ניתן לטעון את השאלות'+(e&&e.code?' ('+e.code+')':'')+'.'})}
 function drawQL(){var l=document.getElementById('ql');if(!l||!QS)return;var f=nrm((document.getElementById('qf')||{}).value||'').trim();
  var list=QS.filter(function(q){if(!f)return true;var an=ansOf(q.id),all=nrm(q.title+' '+q.text+' '+q.name+' '+(an?an.text:''));return f.split(' ').every(function(w){return all.indexOf(w)>=0})});
@@ -523,15 +611,17 @@ function qaOne(id){app.innerHTML='<section class="art"><a class="back" href="#qa
  db.collection('questions').doc(id).get().then(function(d){var el=document.getElementById('qone');if(!el)return;
   if(!d.exists||(cfg.hidden.indexOf(id)>=0&&!ls('gh_token'))){el.textContent='השאלה לא נמצאה.';return}
   var q=d.data(),an=ansOf(id);el.className='';
-  el.innerHTML='<div class="tag">שאלה מאת '+esc(q.name)+(q.ts?' · '+esc(both(q.ts.toDate())):'')+'</div><h1>'+esc(q.title)+'</h1><p>'+esc(q.text).replace(/\n/g,'<br>')+'</p>'+
+  el.innerHTML='<div class="tag">שאלה מאת '+esc(q.name)+(q.ts?' · '+esc(both(q.ts.toDate())):'')+'</div><h1>'+esc(q.title)+'</h1>'+showBody(q,id)+
    (an?'<div class="ans"><h3>תשובת הרב דביר גדסי</h3>'+(an.ts?'<div class="tag">'+esc(both(new Date(an.ts)))+'</div>':'')+paras(an.text).replace(/<p>/g,'<p style="font:19px/1.9 var(--serif);margin:8px 0">')+'</div>':'<div class="ans"><p class="hint" style="margin:0">הרב עדיין לא השיב לשאלה זו. התשובה תופיע כאן.</p>'+(S.aiOn?'<button class="btn alt" id="qaib" style="margin-top:12px">🤖 מה עונה הבינה המלאכותית לפי המאמרים של הרב?</button><div id="qaio"></div>':'')+'</div>')+commentsBox();
   wireComments('q_'+id);var qb=document.getElementById('qaib');if(qb)qb.onclick=function(){aiAnswerInto(document.getElementById('qaio'),q.title+' – '+q.text,qb)}}).catch(function(e){var el=document.getElementById('qone');if(el)el.textContent='לא ניתן לטעון את השאלה'+(e&&e.code?' ('+e.code+')':'')+'.'})}
 /* ניהול */
 var TK,O,R;
+function wireOk(root,redraw){root.querySelectorAll('[data-ok]').forEach(function(b){b.onclick=async function(){var id=b.getAttribute('data-ok');b.disabled=true;b.textContent='מאשר...';
+ try{var o=await readCfg();o.c.okImg=o.c.okImg||[];if(o.c.okImg.indexOf(id)<0)o.c.okImg.push(id);await writeCfg(o,'approve media');cfg.okImg=o.c.okImg;redraw()}catch(e){b.disabled=false;b.textContent='האישור נכשל: '+e.message}}})}
 function drawQAdm(){var el=document.getElementById('qadm');if(!el)return;if(!db){el.textContent='Firebase לא נטען.';return}
  qaLoad(true).then(function(qs){el.className='';
   el.innerHTML=qs.length?qs.map(function(q){var an=ansOf(q.id),hid=cfg.hidden.indexOf(q.id)>=0;
-   return '<div class="row" style="display:block"><div><b>'+esc(q.title)+'</b> <small class="hint">'+esc(q.name)+(q.ts?' · '+esc(both(q.ts.toDate())):'')+'</small> <span class="qa-st'+(an?' ok':'')+'">'+(an?'נענתה':'ממתינה')+'</span>'+(hid?' <span class="qa-st">מוסתרת</span>':'')+'</div><p style="margin:6px 0">'+esc(q.text).replace(/\n/g,'<br>')+'</p><textarea data-qa="'+esc(q.id)+'" style="min-height:140px" placeholder="תשובת הרב. אפשר להקליד, או ללחוץ על 🎤 ולדבר">'+esc(an?an.text:'')+'</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn alt" style="margin:0" data-mic="'+esc(q.id)+'">🎤 הכתבה</button>'+(S.aiOn?'<button class="btn alt" style="margin:0" data-ed="'+esc(q.id)+'">✨ עריכה בבינה מלאכותית</button><button class="btn alt" style="margin:0;display:none" data-un="'+esc(q.id)+'">↩ חזרה לנוסח המקורי</button>':'')+'</div><div class="hint" data-in="'+esc(q.id)+'" style="min-height:20px;margin-top:4px"></div>'+(!an&&S.notifyUrl&&ls('notify_secret')?'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" data-nt="'+esc(q.id)+'" checked style="width:auto"> לשלוח לשואל מייל שהתקבלה תשובה (אם השאיר מייל)</label>':'')+'<button class="btn" style="margin:8px 0 0" data-qs="'+esc(q.id)+'">'+(an?'עדכון התשובה':'פרסום התשובה')+'</button> <button class="btn alt" style="margin:8px 0 0" data-qh="'+esc(q.id)+'">'+(hid?'ביטול הסתרה':'הסתרת השאלה')+'</button> <a href="#q-'+esc(q.id)+'" target="_blank">לצפייה</a><div class="msg" data-qm="'+esc(q.id)+'"></div></div>'}).join(''):'<p class="hint">אין שאלות עדיין.</p>';
+   return '<div class="row" style="display:block"><div><b>'+esc(q.title)+'</b> <small class="hint">'+esc(q.name)+(q.ts?' · '+esc(both(q.ts.toDate())):'')+'</small> <span class="qa-st'+(an?' ok':'')+'">'+(an?'נענתה':'ממתינה')+'</span>'+(hid?' <span class="qa-st">מוסתרת</span>':'')+'</div>'+showBody(q,q.id)+(needsOk(q)&&cfg.okImg.indexOf(q.id)<0?'<button class="btn" style="margin:4px 0" data-ok="'+esc(q.id)+'">✓ אישור התמונות/הסרטונים</button>':'')+'<textarea data-qa="'+esc(q.id)+'" style="min-height:140px" placeholder="תשובת הרב. אפשר להקליד, או ללחוץ על 🎤 ולדבר">'+esc(an?an.text:'')+'</textarea><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn alt" style="margin:0" data-mic="'+esc(q.id)+'">🎤 הכתבה</button>'+(S.aiOn?'<button class="btn alt" style="margin:0" data-ed="'+esc(q.id)+'">✨ עריכה בבינה מלאכותית</button><button class="btn alt" style="margin:0;display:none" data-un="'+esc(q.id)+'">↩ חזרה לנוסח המקורי</button>':'')+'</div><div class="hint" data-in="'+esc(q.id)+'" style="min-height:20px;margin-top:4px"></div>'+(!an&&S.notifyUrl&&ls('notify_secret')?'<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" data-nt="'+esc(q.id)+'" checked style="width:auto"> לשלוח לשואל מייל שהתקבלה תשובה (אם השאיר מייל)</label>':'')+'<button class="btn" style="margin:8px 0 0" data-qs="'+esc(q.id)+'">'+(an?'עדכון התשובה':'פרסום התשובה')+'</button> <button class="btn alt" style="margin:8px 0 0" data-qh="'+esc(q.id)+'">'+(hid?'ביטול הסתרה':'הסתרת השאלה')+'</button> <a href="#q-'+esc(q.id)+'" target="_blank">לצפייה</a><div class="msg" data-qm="'+esc(q.id)+'"></div></div>'}).join(''):'<p class="hint">אין שאלות עדיין.</p>';
   el.querySelectorAll('[data-qs]').forEach(function(b){b.onclick=async function(){var id=b.getAttribute('data-qs'),q=qs.find(function(x){return x.id===id}),t=el.querySelector('[data-qa="'+id+'"]').value.trim(),m=el.querySelector('[data-qm="'+id+'"]');
    b.disabled=true;m.textContent='שומר...';
    try{var o=await rj('answers.json',[]);if(!Array.isArray(o.data))o.data=[];o.data=o.data.filter(function(x){return x.q!==id});
@@ -542,6 +632,7 @@ function drawQAdm(){var el=document.getElementById('qadm');if(!el)return;if(!db)
   el.querySelectorAll('[data-mic]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-mic');dictate(el.querySelector('[data-qa="'+id+'"]'),b,el.querySelector('[data-in="'+id+'"]'))}});
   el.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-ed');aiEdit(el.querySelector('[data-qa="'+id+'"]'),qs.find(function(x){return x.id===id}),b,el.querySelector('[data-in="'+id+'"]'),el.querySelector('[data-un="'+id+'"]'))}});
   el.querySelectorAll('[data-un]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-un');if(b._orig!=null){el.querySelector('[data-qa="'+id+'"]').value=b._orig;b.style.display='none';el.querySelector('[data-in="'+id+'"]').textContent='הוחזר הנוסח המקורי.'}}});
+  wireOk(el,drawQAdm);
   el.querySelectorAll('[data-qh]').forEach(function(b){b.onclick=async function(){var id=b.getAttribute('data-qh');try{var o=await readCfg(),i=o.c.hidden.indexOf(id);if(i<0)o.c.hidden.push(id);else o.c.hidden.splice(i,1);await writeCfg(o,'hide question');cfg.hidden=o.c.hidden;drawQAdm()}catch(e){say('הפעולה נכשלה: '+e.message)}}})
  }).catch(function(e){el.textContent='לא ניתן לטעון שאלות: '+(e.code||e.message)})}
 function admin(){
@@ -551,9 +642,9 @@ function admin(){
   '<label>שם המשתמש ב-GitHub</label><input id="o" value="'+esc(O)+'"><label>שם ה-repository</label><input id="r" value="'+esc(R)+'"><label>מפתח גישה (token)</label><input id="t" type="password" autocomplete="off"><button class="btn" id="go">כניסה</button><div class="msg" id="m"></div></div>';
   document.getElementById('go').onclick=async function(){O=v('o').trim();R=v('r').trim();TK=v('t').trim();
    try{await api('');ls('gh_token',TK);ls('gh_owner',O);ls('gh_repo',R);admin()}catch(e){TK=null;say(e.message==='401 Bad credentials'?'המפתח לא נכון.':'הכניסה נכשלה: '+e.message)}};return}
- app.innerHTML='<div class="panel"><h2>🔔 מה חדש באתר</h2><div id="nbx" class="hint">בודק...</div></div><div class="panel"><h2 id="fh">מאמר חדש</h2><label>כותרת</label><input id="ti"><label>נושא</label><input id="to" list="tl" placeholder="בחר מהרשימה או הקלד נושא חדש"><datalist id="tl">'+topicList().map(function(t){return '<option value="'+esc(t)+'">'}).join('')+'</datalist><label>תקציר <span class="hint">(משפט או שניים שיופיעו ברשימה)</span></label><input id="su"><label>קישור למאמר <span class="hint">(לא חובה, אם המאמר נמצא באתר אחר)</span></label><input id="li" type="url" placeholder="https://" dir="ltr"><label>גוף המאמר <span class="hint">(בוורד: Ctrl+A ואז Ctrl+C, וכאן Ctrl+V. העיצוב, הרווחים והערות השוליים נשמרים. לא חובה אם יש קישור)</span></label><div id="bo" class="ed" contenteditable="true" dir="rtl"></div><label>קבצים לצירוף <span class="hint">(כל סוג קובץ: וורד, PDF, תמונות, סרטונים, שמע, ועוד. עד 100MB לקובץ)</span></label><input id="fi" type="file" multiple><div id="ef"></div><div id="eo" style="display:none"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hu" style="width:auto"> להסתיר מהצופים את תאריך העדכון האחרון</label></div><button class="btn" id="pub">פרסום המאמר</button> <button class="btn alt" id="cx" style="display:none">ביטול עריכה</button><div class="msg" id="m"></div></div><div class="panel"><h2>הגדרות האתר</h2><label>שם האתר</label><input id="sn" value="'+esc(S.name)+'"><label>שורת משנה (מתחת לשם, בראש האתר)</label><input id="ss" value="'+esc(S.sub)+'"><label>כותרת ראשית בעמוד הבית</label><input id="sh" value="'+esc(S.heroT)+'"><label>טקסט מתחת לכותרת הראשית</label><input id="sp" value="'+esc(S.heroP)+'"><h3 style="margin:22px 0 4px;font-size:20px">בינה מלאכותית באתר</h3><p class="hint" style="margin:0">חיפוש חכם ועמוד "שאל את הבינה המלאכותית". מפעילים רק אחרי ההגדרה ב-Firebase (AI Logic ו-App Check).</p><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sai2" style="width:auto"'+(S.aiOn?' checked':'')+'> להפעיל את הבינה המלאכותית באתר</label><label>מפתח האתר של reCAPTCHA <span class="hint">(Site key)</span></label><input id="src" dir="ltr" value="'+esc(S.rcKey||'')+'"><label>שם המודל <span class="hint">(אין צורך לשנות)</span></label><input id="smd" dir="ltr" value="'+esc(S.aiModel||'')+'"><h3 style="margin:22px 0 4px;font-size:20px">התראות במייל לשואלים</h3><p class="hint" style="margin:0">כשתשיב לשאלה, מי ששאל יקבל מייל. דורש את סקריפט ההתראות של Google (הוראות בקובץ שקיבלת).</p><label>כתובת הסקריפט <span class="hint">(מתחילה ב-https://script.google.com/)</span></label><input id="snu" dir="ltr" value="'+esc(S.notifyUrl||'')+'"><label>הקוד הסודי של הסקריפט <span class="hint">(נשמר רק בדפדפן הזה, לא באתר)</span></label><input id="sns" dir="ltr" type="password" autocomplete="off" value="'+esc(ls('notify_secret')||'')+'"><button class="btn" id="sv2">שמירת הגדרות</button><div class="msg" id="sm"></div></div><div class="panel"><h2>חדשות ועדכונים באתר</h2><label>טקסט חדש <span class="hint">(קישורים שמתחילים ב-https:// יהפכו ללחיצים)</span></label><textarea id="nt" style="min-height:90px"></textarea><button class="btn" id="na">הוספה</button><div class="msg" id="nm"></div><div id="nl" style="margin-top:14px"></div></div><div class="panel"><h2>קישורים מומלצים באתר</h2><label>שם הקישור</label><input id="lt"><label>כתובת האתר</label><input id="lu" dir="ltr" placeholder="https://"><label>הסבר קצר <span class="hint">(לא חובה)</span></label><input id="ld"><button class="btn" id="la">הוספה</button><div class="msg" id="lm"></div><div id="ll" style="margin-top:14px"></div></div><div class="panel"><h2>שאלות לרב</h2><p class="hint" style="margin:0 0 8px">כאן עונים על שאלות הגולשים. התשובה תופיע באתר מתחת לשאלה תוך דקה או שתיים.</p><div id="qadm" class="hint">טוען...</div></div><div class="panel"><h2>מאמרים באתר</h2><div id="ls"></div><button class="btn alt" id="out">התנתקות</button></div><div class="panel"><h2>צפיות ותגובות</h2><div id="st" class="hint">טוען...</div></div>';
+ app.innerHTML='<div class="panel"><h2>👥 מי באתר עכשיו</h2><p class="hint" style="margin:0 0 8px">מתעדכן לבד, בזמן אמת. אנונימי: רואים רק מה עושים, לא מי. הביקורים שלך לא מוצגים.</p><div id="lvx" class="hint">טוען...</div></div><div class="panel"><h2>🔔 מה חדש באתר</h2><div id="nbx" class="hint">בודק...</div></div><div class="panel"><h2 id="fh">מאמר חדש</h2><label>כותרת</label><input id="ti"><label>נושא</label><input id="to" list="tl" placeholder="בחר מהרשימה או הקלד נושא חדש"><datalist id="tl">'+topicList().map(function(t){return '<option value="'+esc(t)+'">'}).join('')+'</datalist><label>תקציר <span class="hint">(משפט או שניים שיופיעו ברשימה)</span></label><input id="su"><label>קישור למאמר <span class="hint">(לא חובה, אם המאמר נמצא באתר אחר)</span></label><input id="li" type="url" placeholder="https://" dir="ltr"><label>גוף המאמר <span class="hint">(בוורד: Ctrl+A ואז Ctrl+C, וכאן Ctrl+V. העיצוב, הרווחים והערות השוליים נשמרים. לא חובה אם יש קישור)</span></label><div id="bo" class="ed" contenteditable="true" dir="rtl"></div><label>קבצים לצירוף <span class="hint">(כל סוג קובץ: וורד, PDF, תמונות, סרטונים, שמע, ועוד. עד 100MB לקובץ)</span></label><input id="fi" type="file" multiple><div id="ef"></div><div id="eo" style="display:none"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hu" style="width:auto"> להסתיר מהצופים את תאריך העדכון האחרון</label></div><button class="btn" id="pub">פרסום המאמר</button> <button class="btn alt" id="cx" style="display:none">ביטול עריכה</button><div class="msg" id="m"></div></div><div class="panel"><h2>הגדרות האתר</h2><label>שם האתר</label><input id="sn" value="'+esc(S.name)+'"><label>שורת משנה (מתחת לשם, בראש האתר)</label><input id="ss" value="'+esc(S.sub)+'"><label>כותרת ראשית בעמוד הבית</label><input id="sh" value="'+esc(S.heroT)+'"><label>טקסט מתחת לכותרת הראשית</label><input id="sp" value="'+esc(S.heroP)+'"><h3 style="margin:22px 0 4px;font-size:20px">בינה מלאכותית באתר</h3><p class="hint" style="margin:0">חיפוש חכם ועמוד "שאל את הבינה המלאכותית". מפעילים רק אחרי ההגדרה ב-Firebase (AI Logic ו-App Check).</p><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sai2" style="width:auto"'+(S.aiOn?' checked':'')+'> להפעיל את הבינה המלאכותית באתר</label><label>מפתח האתר של reCAPTCHA <span class="hint">(Site key)</span></label><input id="src" dir="ltr" value="'+esc(S.rcKey||'')+'"><label>שם המודל <span class="hint">(אין צורך לשנות)</span></label><input id="smd" dir="ltr" value="'+esc(S.aiModel||'')+'"><h3 style="margin:22px 0 4px;font-size:20px">התראות במייל לשואלים</h3><p class="hint" style="margin:0">כשתשיב לשאלה, מי ששאל יקבל מייל. דורש את סקריפט ההתראות של Google (הוראות בקובץ שקיבלת).</p><label>כתובת הסקריפט <span class="hint">(מתחילה ב-https://script.google.com/)</span></label><input id="snu" dir="ltr" value="'+esc(S.notifyUrl||'')+'"><label>הקוד הסודי של הסקריפט <span class="hint">(נשמר רק בדפדפן הזה, לא באתר)</span></label><input id="sns" dir="ltr" type="password" autocomplete="off" value="'+esc(ls('notify_secret')||'')+'"><button class="btn" id="sv2">שמירת הגדרות</button><div class="msg" id="sm"></div></div><div class="panel"><h2>חדשות ועדכונים באתר</h2><label>טקסט חדש <span class="hint">(קישורים שמתחילים ב-https:// יהפכו ללחיצים)</span></label><textarea id="nt" style="min-height:90px"></textarea><button class="btn" id="na">הוספה</button><div class="msg" id="nm"></div><div id="nl" style="margin-top:14px"></div></div><div class="panel"><h2>קישורים מומלצים באתר</h2><label>שם הקישור</label><input id="lt"><label>כתובת האתר</label><input id="lu" dir="ltr" placeholder="https://"><label>הסבר קצר <span class="hint">(לא חובה)</span></label><input id="ld"><button class="btn" id="la">הוספה</button><div class="msg" id="lm"></div><div id="ll" style="margin-top:14px"></div></div><div class="panel"><h2>שאלות לרב</h2><p class="hint" style="margin:0 0 8px">כאן עונים על שאלות הגולשים. התשובה תופיע באתר מתחת לשאלה תוך דקה או שתיים.</p><div id="qadm" class="hint">טוען...</div></div><div class="panel"><h2>מאמרים באתר</h2><div id="ls"></div><button class="btn alt" id="out">התנתקות</button></div><div class="panel"><h2>צפיות ותגובות</h2><div id="st" class="hint">טוען...</div></div>';
  drawList();
- drawStats();checkNew();document.getElementById('out').onclick=function(){ls('gh_token',null);admin()};
+ drawStats();checkNew();drawLive();document.getElementById('out').onclick=function(){ls('gh_token',null);admin()};
  wirePaste(document.getElementById('bo'));drawQAdm();document.getElementById('sv2').onclick=saveSettings;document.getElementById('cx').onclick=resetForm;document.getElementById('na').onclick=addNews;drawNews();document.getElementById('la').onclick=addLink;drawLinks();document.getElementById('pub').onclick=publish}
 async function saveSettings(){var b=document.getElementById('sv2'),m=document.getElementById('sm'),nm=v('sn').trim();
  if(!nm){m.textContent='צריך להזין שם לאתר.';return}
