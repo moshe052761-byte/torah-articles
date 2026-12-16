@@ -635,6 +635,16 @@ function sideHtml(){var now=Date.now(),M=30*864e5,up=[];
  var sub=S.notifyUrl?'<div class="panel sidebox subS" id="subS"><h3>📬 עדכונים במייל</h3><p>מאמר חדש או תשובה של הרב? נשלח לכם מייל.</p><input id="ssem" type="email" dir="ltr" placeholder="המייל שלכם" maxlength="120" autocomplete="email" aria-label="מייל לקבלת עדכונים"><button class="btn" id="ssgo">הרשמה</button><small id="ssmsg">המייל לא יפורסם. אפשר להסיר בכל עת.</small></div>':'';
  if(!up.length&&!lk.length&&!sub)return '';
  return '<aside class="side">'+(up.length?'<div class="panel sidebox"><h3>🔔 עדכונים</h3>'+up.slice(0,6).map(function(n){return '<div class="ni">'+n.h+'<div class="tag">'+esc(sdate(n.t))+'</div></div>'}).join('')+'</div>':'')+(lk.length?'<div class="panel sidebox"><h3>🔗 קישורים מומלצים</h3>'+lk.map(function(l){return '<div class="ni"><a href="'+esc(l.url)+'" target="_blank" rel="noopener"><b>'+esc(l.title||l.url)+'</b></a>'+(l.desc?'<div class="tag">'+esc(l.desc)+'</div>':'')+'</div>'}).join('')+'</div>':'')+sub+'</aside>'}
+function fnSafe(t){return String(t||'מאמר').replace(/"/g,'״').replace(/'/g,'׳').replace(/[\\\/:*?<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,120)||'מאמר'}
+function wirePdfV(a){var b=document.getElementById('pdfv'),box=document.getElementById('pdfbox');if(!b||!box)return;
+ b.onclick=async function(){if(box.style.display!=='none'){box.style.display='none';b.textContent='📄 הגרסה שפורסמה (PDF)';return}
+  box.style.display='block';b.textContent='✖ סגירת ה-PDF';if(box.getAttribute('data-ok')){box.scrollIntoView({behavior:'smooth'});return}
+  box.innerHTML='<p class="hint">טוען את הגרסה שפורסמה...</p>';
+  try{await pdfLibs();var pdf=await pdfjsLib.getDocument(encodeURI(b.getAttribute('data-p'))).promise;box.innerHTML='<div class="hint" style="margin:6px 0">כך המאמר נדפס'+(a.pub?' ב'+esc(a.pub):'')+' ('+pdf.numPages+' עמודים):</div>';
+   var W=Math.min(box.clientWidth||700,900);
+   for(var i=1;i<=pdf.numPages;i++){var pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),sc=W/v0.width,dpr=window.devicePixelRatio||1,vp=pg.getViewport({scale:sc*dpr}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;cv.style.cssText='width:100%;max-width:'+W+'px;display:block;margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.18);background:#fff';box.appendChild(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;if(i===1)box.scrollIntoView({behavior:'smooth'})}
+   box.setAttribute('data-ok','1')}
+  catch(e){box.innerHTML='<p class="hint">לא הצלחתי להציג כאן. אפשר <a href="'+encodeURI(b.getAttribute('data-p'))+'" target="_blank" rel="noopener">לפתוח את ה-PDF</a>.</p>'}}}
 function article(a){
  var f=(a.files||[]).map(function(x){var u=encodeURI(x.path),k=kind(x);
   if(k==='image')return '<img src="'+u+'" alt="'+esc(x.name)+'">';
@@ -642,14 +652,14 @@ function article(a){
   if(k==='audio')return '<div><div class="tag">'+esc(x.name)+'</div><audio src="'+u+'" controls preload="metadata" style="width:100%;margin:6px 0 16px"></audio></div>';
   return ''}).join('');
  var wd0=(a.files||[]).find(function(x){return /\.docx$/i.test(x.path)}),pdf=(a.files||[]).find(function(x){return /\.pdf$/i.test(x.path)}),showPb=!!(a.pub||(pdf&&wd0));
- var pb=showPb?'<div class="pubb">'+(a.pub?'<div>📰 <b>פורסם ב'+esc(a.pub)+'</b>'+''+'</div>':'')+'<div class="pubd">'+(pdf?'<a class="btn" href="'+encodeURI(pdf.path)+'" target="_blank" rel="noopener">📄 הגרסה שפורסמה (PDF)</a>':'')+(wd0?'<a class="btn alt" href="'+encodeURI(wd0.path)+'" download>📝 הורדת הגרסה המעודכנת (Word)</a>':'')+'</div>'+(a.pub&&wd0?'<div class="hint" style="margin-top:6px">הנוסח המוצג כאן, וכן קובץ הוורד להורדה, הוא הנוסח המעודכן. ייתכן שיש בו תוספות ותיקונים לעומת הנוסח שפורסם'+(pdf?' (קובץ ה-PDF)':'')+'.</div>':'')+'</div>':'';
- var fl=(a.files||[]).filter(function(x){return kind(x)==='file'&&!(showPb&&(x===pdf||x===wd0))}).map(function(x){return '<div class="files">להורדה: <a href="'+encodeURI(x.path)+'" target="_blank" rel="noopener">'+esc(x.name)+'</a></div>'}).join('');
+ var pb=showPb?'<div class="pubb">'+(a.pub?'<div>📰 <b>פורסם ב'+esc(a.pub)+'</b>'+''+'</div>':'')+'<div class="pubd">'+(pdf?'<button type="button" class="btn" id="pdfv" data-p="'+esc(pdf.path)+'">📄 הגרסה שפורסמה (PDF)</button><a class="btn alt" href="'+encodeURI(pdf.path)+'" download="'+esc(fnSafe(a.title)+'.pdf')+'">⬇️ הורדת ה-PDF</a>':'')+(wd0?'<a class="btn alt" href="'+encodeURI(wd0.path)+'" download="'+esc(fnSafe(a.title)+'.docx')+'">📝 הורדת הגרסה המעודכנת (Word)</a>':'')+'</div><div id="pdfbox" style="display:none"></div><div style="display:none">'+'</div>'+(a.pub&&wd0?'<div class="hint" style="margin-top:6px">הנוסח המוצג כאן, וכן קובץ הוורד להורדה, הוא הנוסח המעודכן. ייתכן שיש בו תוספות ותיקונים לעומת הנוסח שפורסם'+(pdf?' (קובץ ה-PDF)':'')+'.</div>':'')+'</div>':'';
+ var fl=(a.files||[]).filter(function(x){return kind(x)==='file'&&!(showPb&&(x===pdf||x===wd0))}).map(function(x){return '<div class="files">להורדה: <a href="'+encodeURI(x.path)+'" download="'+esc(fnSafe(x.name))+'">'+esc(x.name)+'</a></div>'}).join('');
  if(!ls('gh_token'))bump('a_'+a.id);
  var wd=(a.files||[]).find(function(x){return /\.docx$/i.test(x.path)});
  var bodyH=(a.html?cleanHtml(a.body):paras(a.body));
  app.innerHTML='<article class="art'+(wd?' wide':'')+'"><a class="back" href="#">חזרה לכל המאמרים</a><div class="tag" style="margin-top:18px">'+esc(a.topic)+vtxt('a_'+a.id)+'</div>'+dlines(a)+'<h1>'+esc(a.title)+'</h1>'+(a.pub?'<div class="cpub" style="font-size:15px;margin:-6px 0 10px">📰 פורסם ב'+esc(a.pub)+'</div>':'')+'<p style="margin:-8px 0 6px"><button class="chip" id="gc">💬 לתגובות ולדיון</button></p>'+shareBox(a.title,SITE_URL+'a/'+a.id+'.html')+(a.link&&/^https?:\/\//i.test(a.link)?'<p><a class="btn" style="display:inline-block;text-decoration:none;font-family:var(--sans)" href="'+esc(a.link)+'" target="_blank" rel="noopener">לקריאת המאמר המלא</a></p>':'')+pb+fl+
   (wd?'<div class="dxw" id="dx"><p class="hint">טוען את המאמר...</p></div><div id="dxb" style="display:none">'+bodyH+'</div>':bodyH)+f+'<div class="donb">🤝 <b>רוצה להיות שותף?</b> אפשר להקדיש את המאמר הבא לזכרו או לכבודו של אדם יקר, או לתת צדקה לתמיכה בלימוד התורה ובכתיבת המאמרים. <a class="btn" href="#support">לפרטים ולהקדשה</a></div>'+commentsBox()+'</article>';
- if(wd)showDocx(wd.path);wireFn();document.getElementById('gc').onclick=function(){var x=app.querySelector('.cm');if(x)x.scrollIntoView({behavior:'smooth'})};wireComments(a.id)}
+ if(wd)showDocx(wd.path);wireFn();wirePdfV(a);document.getElementById('gc').onclick=function(){var x=app.querySelector('.cm');if(x)x.scrollIntoView({behavior:'smooth'})};wireComments(a.id)}
 
 /* הצגת קובץ וורד מצורף כמו בוורד: עמודים, והערות השוליים בתחתית כל עמוד */
 var DXL=null;
