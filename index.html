@@ -270,7 +270,7 @@ header nav.top>a.live[style*='none']{display:none!important}
 <main class="wrap" id="app"></main>
 <footer><div class="wrap"><div class="shsite">📤 <b>לשתף את האתר:</b> <a class="shu" href="./">🔗 מאמרי תורה ודעת</a> <button type="button" class="chip" data-shs="copy">📋 העתקת הקישור</button> <a class="chip" data-shs="wa" href="#" >וואטסאפ</a> <a class="chip" data-shs="mail" href="#">מייל</a></div><div id="subAll"></div><div class="d2copy" id="d2copy"></div><span id="fadm" style="display:none"><a href="#admin">ניהול האתר</a> · <a href="#login">כניסת כותבים</a> <span id="auSt" class="hint"></span></span></div></footer>
 <script>
-var SITE_VER='20261216191908';var app=document.getElementById('app'),arts=[],cur='הכול';
+var SITE_VER='20261216193810';var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
@@ -638,13 +638,13 @@ function home(){
  var sb=document.getElementById('sai');if(sb)sb.onclick=aiSearch;wireSubS();
  if(Q.trim())ensureTexts().then(function(){if(location.hash.length<2)drawArts()})}
 function tilesHtml(){var tl=[];(S.topics||[]).forEach(function(t){t=String(t||'').trim();if(t&&tl.indexOf(t)<0&&(isAdm()||!(S.hideAll||(S.hideT||[]).indexOf(t)>=0)))tl.push(t)});arts.forEach(function(a){if(a.topic&&tl.indexOf(a.topic)<0)tl.push(a.topic)});
- if(!tl.length)return '';function cnt(t){return arts.filter(function(a){return t==='הכול'||a.topic===t||(t==='שונות'&&(!a.topic||tl.indexOf(a.topic)<0))}).length}
+ if(!tl.length)return '';function cnt(t){return arts.filter(function(a){return t==='הכול'||a.topic===t||(a.also||[]).indexOf(t)>=0||(t==='שונות'&&(!a.topic||tl.indexOf(a.topic)<0))}).length}
  return '<div class="tiles">'+tl.map(function(t){var n=cnt(t);return '<button class="tile'+(t===cur?' on':'')+'" data-t="'+esc(t)+'"><b>'+(isAdm()&&(S.hideAll||(S.hideT||[]).indexOf(t)>=0)?'🛡️ ':'')+esc(t)+'</b>'+(n?'<small>'+n+'</small>':'')+'</button>'}).join('')+
  '<button class="tile all'+(cur==='הכול'?' on':'')+'" data-t="הכול"><b>הכול</b><small>'+arts.length+'</small></button></div>'}
 function wireMore(root){(root||document).querySelectorAll('.card').forEach(function(c){var p=c.querySelector('p');if(!p)return;var h=p.clientHeight;c.classList.add('open');var H=p.clientHeight;c.classList.remove('open');if(H>h+2)c.classList.add('ovf')})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.card .more');if(!b)return;e.preventDefault();e.stopPropagation();var c=b.closest('.card');c.classList.toggle('open');b.textContent=c.classList.contains('open')?'▲ פחות':'▼ עוד'},true);
 function drawArts(){var el=document.getElementById('alist');if(!el)return;
- var TL=(S.topics||[]).map(function(t){return String(t||'').trim()});var base=arts.filter(function(a){return cur==='הכול'||a.topic===cur||(cur==='שונות'&&(!a.topic||TL.indexOf(a.topic)<0))});var subs=[];if(cur!=='הכול')base.forEach(function(a){subsOf(a).forEach(function(x){if(subs.indexOf(x)<0)subs.push(x)})});if(subs.indexOf(CSUB)<0)CSUB='';
+ var TL=(S.topics||[]).map(function(t){return String(t||'').trim()});var base=arts.filter(function(a){return cur==='הכול'||a.topic===cur||(a.also||[]).indexOf(cur)>=0||(cur==='שונות'&&(!a.topic||TL.indexOf(a.topic)<0))});var subs=[];if(cur!=='הכול')base.forEach(function(a){subsOf(a).forEach(function(x){if(subs.indexOf(x)<0)subs.push(x)})});if(subs.indexOf(CSUB)<0)CSUB='';
  var chips=(subs.length>1||(subs.length===1&&base.some(function(a){return !subsOf(a).length})))?'<div class="subs">'+['<button class="sbc'+(CSUB?'':' on')+'" data-s="">הכול ב'+esc(cur)+' <small>'+base.length+'</small></button>'].concat(subs.map(function(x){return '<button class="sbc'+(CSUB===x?' on':'')+'" data-s="'+esc(x)+'">'+esc(x)+' <small>'+base.filter(function(a){return subsOf(a).indexOf(x)>=0}).length+'</small></button>'})).join('')+'</div>':'';
  if(CSUB)base=base.filter(function(a){return subsOf(a).indexOf(CSUB)>=0});
  (function(){var out=[],done={};base.forEach(function(a){if(done[a.id])return;var c=chainOf(a).filter(function(x){return base.indexOf(x)>=0});if(c.length<2){out.push(a);done[a.id]=1;return}c.forEach(function(x){if(!done[x.id]){out.push(x);done[x.id]=1}})});base=out})();
@@ -656,7 +656,7 @@ function subsOf(a){return String(a&&a.sub||'').split(/\s*[,،;]\s*|\s+\/\s+/).ma
 /* סידור המאמרים לפי נושא ותת־נושא, כך שמאמרים קשורים יופיעו צמודים, וסדרה ברצף */
 function grpHtml(base){var TL=(S.topics||[]).map(function(t){return String(t||'').trim()}),G={},ord=[];
  function last(a){var d=pdate(a);return d?+d:0}
- base.forEach(function(a){var t=a.topic||'שונות',ss=subsOf(a);if(!ss.length)ss=[''];ss.forEach(function(sb){var k=t+'\u0001'+sb;if(!G[k]){G[k]={t:t,s:sb,L:[],m:0};ord.push(k)}G[k].L.push(a);G[k].m=Math.max(G[k].m,last(a))})});
+ base.forEach(function(a){var t=a.topic||'שונות',ss=subsOf(a);if(!ss.length)ss=[''];var ks=[];if(cur==='הכול'||cur===t)ss.forEach(function(sb){ks.push([t,sb])});(a.also||[]).forEach(function(t2){if(t2!==t&&(cur==='הכול'||cur===t2))ks.push([t2,''])});if(!ks.length)ks.push([t,'']);ks.forEach(function(q){var k=q[0]+'\u0001'+q[1];if(!G[k]){G[k]={t:q[0],s:q[1],L:[],m:0};ord.push(k)}if(G[k].L.indexOf(a)<0)G[k].L.push(a);G[k].m=Math.max(G[k].m,last(a))})});
  /* סדרה נשארת יחד בקבוצה של החלק הראשון שלה */
  var seen={};ord.forEach(function(k){G[k].L=G[k].L.filter(function(a){var c=chainOf(a);if(c.length<2)return true;var f=c[0].id;if(seen[f]&&seen[f]!==k)return false;seen[f]=seen[f]||k;return true})});
  Object.keys(seen).forEach(function(f){var k=seen[f],c=chainOf(base.find(function(a){return a.id===f})||{id:f}).filter(function(x){return base.indexOf(x)>=0});c.forEach(function(x){if(G[k].L.indexOf(x)<0)G[k].L.push(x)})});
