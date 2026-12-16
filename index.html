@@ -218,8 +218,8 @@ async function aiTopicSum(btn,auto){var m=document.getElementById('aitm'),ti=doc
  var txt=(ti.value+'\n'+(bo.innerText||'')).trim().slice(0,7000);if(txt.length<40){if(!auto)m.textContent='צריך קודם כותרת ותוכן (או קובץ וורד), כדי שתהיה לה על מה לעבוד.';return}
  if(btn)btn.disabled=true;m.textContent='🤖 קוראת את המאמר ומציעה נושא ותקציר...';
  try{var tl=topicList().filter(function(t){return t&&t!=='הכול'});var md=await aiModel();
-  var r=await md.generateContent('לפניך מאמר תורני. החזר JSON בלבד, בלי שום טקסט נוסף, במבנה {"topic":"...","summary":"..."}.\ntopic: בחר נושא אחד מהרשימה הזו בדיוק כפי שהוא כתוב: '+tl.join(' | ')+'. רק אם אף אחד מהם לא מתאים בכלל, כתוב "שונות".\nsummary: תקציר של משפט או שניים (עד 170 תווים) בעברית, בסגנון ענייני, שמתאר על מה המאמר ומה מסקנתו. בלי מרכאות כפולות בתוכו.\n\nהמאמר:\n'+txt);
-  var t=r.response.text(),j=JSON.parse((t.match(/\{[\s\S]*\}/)||['{}'])[0]);
+  var r=await md.generateContent('לפניך מאמר תורני. ענה בדיוק בשתי שורות, בלי שום טקסט נוסף:\nנושא: <הנושא>\nתקציר: <התקציר>\nהנושא: בחר נושא אחד מהרשימה הזו בדיוק כפי שהוא כתוב: '+tl.join(' | ')+'. רק אם אף אחד מהם לא מתאים בכלל, כתוב "שונות".'+(tl.indexOf('על עמך יערימו סוד')>=0?' ("על עמך יערימו סוד" הוא הנושא של בירורים ביקורתיים על תורת הסוד והקבלה: הזוהר, ספרות ההיכלות, שמות קדושים, סגולות ותפילות של מקובלים, ומקורם. מאמר כזה שייך לנושא הזה ולא ל"הלכה".)':'')+'\nהתקציר: משפט או שניים (עד 170 תווים) בעברית, בסגנון ענייני, שמתאר על מה המאמר ומה מסקנתו.\n\nהמאמר:\n'+txt);
+  var t=r.response.text(),j={},mt1=t.match(/נושא\s*:\s*(.+)/),mt2=t.match(/תקציר\s*:\s*([\s\S]+)/);if(mt1)j.topic=mt1[1].replace(/[*"]/g,'').trim();if(mt2)j.summary=mt2[1].replace(/\*/g,'').trim();
   if(j.topic&&(!auto||!to.value.trim()))to.value=String(j.topic).trim();if(j.summary)su.value=String(j.summary).trim().slice(0,220);
   m.textContent='✓ הבינה המלאכותית הציעה נושא ותקציר. אפשר לשנות אותם כרצונך.'}catch(e){m.textContent='לא הצלחתי לקבל הצעה כרגע. אפשר לנסות שוב בעוד דקה.'}if(btn)btn.disabled=false}
 function wireImport(){var ab=document.getElementById('aits');if(ab)ab.onclick=function(){aiTopicSum(ab,false)};var f=document.getElementById('imf');if(!f)return;var ff=document.getElementById('imff'),m=document.getElementById('imm'),ti=document.getElementById('ti'),su=document.getElementById('su'),bo=document.getElementById('bo');
@@ -438,7 +438,7 @@ function hp(d){if(!HF)return null;try{var o={};HF.formatToParts(d).forEach(funct
 function hd(d){var p=hp(d);if(!p)return '';return gq(gem(+p.day))+' ב'+p.month+' ה׳'+gq(gem((+p.year)%1000))}
 function hday(d){var p=hp(d);return p?gq(gem(+p.day)):''}
 function gd(d){return d.getDate()+'/'+(d.getMonth()+1)+' · '+d.toLocaleDateString('he-IL',{month:'long'})+' '+d.getFullYear()}
-function sdate(d){if(!d||isNaN(d))return '';var h=hd(d).split(' ');if(h.length>2)h.pop();return h.join(' ')+' · '+d.getDate()+'/'+(d.getMonth()+1)}
+function sdate(d){if(!d||isNaN(d))return '';var h=hd(d).split(' ');if(h.length>2)h[h.length-1]=h[h.length-1].replace(/^ה[׳']/,'');return h.join(' ')+' · '+d.getDate()+'/'+(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)}
 function both(d){return d&&!isNaN(d)?hd(d)+' · '+gd(d):''}
 function pdate(a){if(a.ts){var d=new Date(a.ts);if(!isNaN(d))return d}var m=String(a.date||'').match(/(\d+)\D+(\d+)\D+(\d+)/);if(m){var y=+m[3];if(y<100)y+=2000;var e=new Date(y,+m[2]-1,+m[1],12);if(!isNaN(e))return e}return null}
 function dsub(a){var d=pdate(a);return d?' · '+both(d):(a.date?' · '+esc(a.date):'')}
