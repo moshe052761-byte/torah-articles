@@ -16,5 +16,6 @@
  "aiModel": "gemini-3.5-flash-lite",
  "notifyUrl": "https://script.google.com/macros/s/AKfycbxbFHoP4jKhO3u_NWniFSrVGGmdBvVELJ0hIQiYHRLvfbk90oxey694vmH965xslfpBbw/exec",
  "hideTopics": [],
- "hideAll": false
+ "hideAll": false,
+ "donBank": "בנק דיסקונט (11)\nסניף צפת\nמספר חשבון: 138049"
 }
