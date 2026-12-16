@@ -202,7 +202,7 @@ header .brandw .sub{color:#8A6D3B!important;font:400 14px var(--serif)!important
 .sbar input,.sbar button{border-radius:4px!important}
 .hsubp,.hsm{border-radius:6px!important;border-color:#C9BFA8!important}
 @media(prefers-color-scheme:dark){header{background:var(--s)!important}header .logo{color:#E8EDF7!important;-webkit-text-fill-color:#E8EDF7}.top a,.hsubb,header .hsb{color:var(--ink)!important}.card,.tiles .tile{background:var(--s)!important}}
-@media(max-width:640px){.hdate{white-space:normal!important;line-height:1.5}}.srt{display:flex;align-items:center;gap:8px;justify-content:flex-start;margin:14px 0 4px;font-size:15px;color:#555}.srt label{white-space:nowrap;margin:0}.srt select{width:auto!important;max-width:220px;flex:0 0 auto;font:inherit;font-size:15px;padding:5px 10px;border:1px solid #cfc6b4;border-radius:8px;background:#fff;color:#222;cursor:pointer}
+@media(max-width:640px){.hdate{white-space:normal!important;line-height:1.5}}.home.one{margin-inline-end:0!important}.srt{display:flex;align-items:center;gap:8px;justify-content:flex-start;margin:14px 0 4px;font-size:15px;color:#555}.srt label{white-space:nowrap;margin:0}.srt select{width:auto!important;max-width:220px;flex:0 0 auto;font:inherit;font-size:15px;padding:5px 10px;border:1px solid #cfc6b4;border-radius:8px;background:#fff;color:#222;cursor:pointer}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -273,7 +273,7 @@ header nav.top>a.live[style*='none']{display:none!important}
 <main class="wrap" id="app"></main>
 <footer><div class="wrap"><div class="shsite">📤 <b>לשתף את האתר:</b> <a class="shu" href="./">🔗 מאמרי תורה ודעת</a> <button type="button" class="chip" data-shs="copy">📋 העתקת הקישור</button> <a class="chip" data-shs="wa" href="#" >וואטסאפ</a> <a class="chip" data-shs="mail" href="#">מייל</a></div><div id="subAll"></div><div class="d2copy" id="d2copy"></div><span id="fadm" style="display:none"><a href="#admin">ניהול האתר</a> · <a href="#login">כניסת כותבים</a> <span id="auSt" class="hint"></span></span></div></footer>
 <script>
-var SITE_VER='20261216223121';var app=document.getElementById('app'),arts=[],cur='הכול';
+var SITE_VER='20261216223352';var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
