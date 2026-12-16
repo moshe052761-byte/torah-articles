@@ -207,6 +207,7 @@ header .brandw .sub{color:#8A6D3B!important;font:400 14px var(--serif)!important
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style id="d2up">
+.hdate{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.5}
 .d2copy,#d2top{display:none}
 .d2 .d2copy{display:block;text-align:center;color:var(--mut);font:13px var(--sans);margin:10px 0 4px}
 .d2hero{position:relative;overflow:hidden;text-align:center;color:#fff;border-radius:18px;padding:38px 26px 30px;margin:18px 0 8px;background:linear-gradient(135deg,#131D33 0%,#1E2F5C 55%,#27408B 100%);box-shadow:0 8px 24px rgba(22,34,59,.18)}
@@ -545,7 +546,7 @@ function supportPage(){var bank=(S.donBank||'').trim(),bit=(S.donBit||'').trim()
  var os=document.getElementById('osv');if(os)os.onclick=async function(){var mm=document.getElementById('osm');os.disabled=true;mm.textContent='שומר...';try{ensTK();var o=await rj('settings.json',{});o.data=o.data||{};o.data.supList=v('osl').trim();o.data.prayList=v('opl').trim();await wj('settings.json',o,'support lists');S.supList=o.data.supList;S.prayList=o.data.prayList;mm.textContent='✓ נשמר. יופיע בעמוד תוך דקה-שתיים.'}catch(e){mm.textContent='השמירה נכשלה: '+e.message}os.disabled=false};
  app.querySelectorAll('[data-copy]').forEach(function(x){x.onclick=function(){try{navigator.clipboard.writeText(x.getAttribute('data-copy'));x.textContent='✓ הועתק'}catch(e){}}})}
 function drawNav(h){drawABar(h);var el=document.getElementById('nav');if(!el)return;
- var it=[['','מאמרים'],['qa','שאל שאלה']];if(CORN.some(function(c){return c.active}))it.push(['corners','פינות הרבנים']);it.push(['support','🤝 תמיכה באתר']);if(isD2())it.push(['links','🔗 קישורים']);
+ var it=[['','מאמרים'],['qa','שאל שאלה']];if(CORN.some(function(c){return c.active}))it.push(['corners','פינות הרבנים']);it.push(['support','🤝 תמיכה באתר']);if(isD2()||(links||[]).length)it.push(['links','🔗 קישורים']);
  var cur=h==='qa'||h==='ai'||h.indexOf('q-')===0?'qa':h==='support'?'support':(h==='corners'||h.indexOf('c-')===0||h.indexOf('ca-')===0)?'corners':(h==='admin'?'x':h==='links'?'links':'');
  var hs=document.querySelector('header .hshare');el.innerHTML=it.map(function(x,i){return '<a href="#'+x[0]+'" class="nv'+i+(x[0]===cur?' on':'')+'">'+x[1]+'</a>'}).join('')+(S.notifyUrl?'<span class="hsub"><button type="button" class="hsubb">📬 עדכונים במייל</button><span class="hsubp"><b>📬 עדכונים במייל</b><label class="hsl">על מה לשלוח לכם עדכון?</label><select id="hsth"></select><input id="hsem" type="email" dir="ltr" placeholder="המייל שלכם" maxlength="120" autocomplete="email" aria-label="מייל לקבלת עדכונים"><button type="button" class="btn" id="hsgo">הרשמה</button><small id="hsmsg">המייל לא יפורסם. אפשר להסיר בכל עת.</small></span></span>':'')+(isAdm()?'<a href="#admin" id="lvn" class="live" style="display:none!important"></a>':'');if(hs)el.appendChild(hs);wireHSub();if(ls('gh_token')){watchLive();drawLive()}}
 /* נוכחות חיה: מי באתר עכשיו ומה הוא עושה (אנונימי, בלי שום פרט מזהה) */
