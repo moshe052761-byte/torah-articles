@@ -207,9 +207,13 @@ header .brandw .sub{color:#8A6D3B!important;font:400 14px var(--serif)!important
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style id="d2up">
+.gone{display:flex;flex-direction:column;min-width:0}.gone>.card{flex:1}.gsec.gs1{margin:14px 0 8px}
+.gsec{grid-column:1/-1;font:800 17px var(--sans);color:var(--ink);margin:14px 0 -4px;padding-bottom:4px;border-bottom:2px solid var(--line)}.gsec:first-child{margin-top:2px}.gsec .gt{color:var(--mut);font-weight:600}.gsec small{font:600 12px var(--sans);color:var(--mut);background:var(--soft);border-radius:999px;padding:1px 8px;margin-inline-start:4px}.gfill{display:block}@media(max-width:700px){.gfill{display:none}}
 .navv{font:500 13px var(--sans);color:var(--mut);white-space:nowrap;align-self:center;padding-inline-start:6px}
 .side .ni .tag{white-space:normal!important;overflow-wrap:anywhere}
-.hdate{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.5}
+.hdate{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.5;text-align:right!important;justify-self:stretch!important;padding-inline-start:0!important;margin-inline-start:0!important}
+@media(max-width:640px){.hdate{text-align:center!important}}
+@media(min-width:641px){header .wrap{grid-template-areas:'logo logo' 'sub sub' 'dt dt' 'nav nav'!important}header nav.top{justify-self:stretch!important;justify-content:flex-end!important;width:auto!important;max-width:none!important}}
 .d2copy,#d2top{display:none}
 .d2 .d2copy{display:block;text-align:center;color:var(--mut);font:13px var(--sans);margin:10px 0 4px}
 .d2hero{position:relative;overflow:hidden;text-align:center;color:#fff;border-radius:18px;padding:38px 26px 30px;margin:18px 0 8px;background:linear-gradient(135deg,#131D33 0%,#1E2F5C 55%,#27408B 100%);box-shadow:0 8px 24px rgba(22,34,59,.18)}
@@ -263,7 +267,7 @@ header .brandw .sub{color:#8A6D3B!important;font:400 14px var(--serif)!important
 <main class="wrap" id="app"></main>
 <footer><div class="wrap"><div class="shsite">📤 <b>לשתף את האתר:</b> <a class="shu" href="./">🔗 מאמרי תורה ודעת</a> <button type="button" class="chip" data-shs="copy">📋 העתקת הקישור</button> <a class="chip" data-shs="wa" href="#" >וואטסאפ</a> <a class="chip" data-shs="mail" href="#">מייל</a></div><div id="subAll"></div><div class="d2copy" id="d2copy"></div><span id="fadm" style="display:none"><a href="#admin">ניהול האתר</a> · <a href="#login">כניסת כותבים</a> <span id="auSt" class="hint"></span></span></div></footer>
 <script>
-var SITE_VER='20261216184334';var app=document.getElementById('app'),arts=[],cur='הכול';
+var SITE_VER='20261216185629';var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
@@ -641,10 +645,28 @@ function drawArts(){var el=document.getElementById('alist');if(!el)return;
  var chips=(subs.length>1||(subs.length===1&&base.some(function(a){return !a.sub})))?'<div class="subs">'+['<button class="sbc'+(CSUB?'':' on')+'" data-s="">הכול ב'+esc(cur)+' <small>'+base.length+'</small></button>'].concat(subs.map(function(x){return '<button class="sbc'+(CSUB===x?' on':'')+'" data-s="'+esc(x)+'">'+esc(x)+' <small>'+base.filter(function(a){return a.sub===x}).length+'</small></button>'})).join('')+'</div>':'';
  if(CSUB)base=base.filter(function(a){return a.sub===CSUB});
  (function(){var out=[],done={};base.forEach(function(a){if(done[a.id])return;var c=chainOf(a).filter(function(x){return base.indexOf(x)>=0});if(c.length<2){out.push(a);done[a.id]=1;return}c.forEach(function(x){if(!done[x.id]){out.push(x);done[x.id]=1}})});base=out})();
- if(!Q.trim()){var FT=isD2()&&!CSUB&&base.length>2;el.innerHTML=chips+(base.length?'<div class="grid">'+base.map(function(a,i){var h=card(a);return FT&&i===0?h.replace('<a class="card','<a class="card feat'):h}).join('')+'</div>':'<p class="empty">'+(cur==='הכול'?'עדיין אין מאמרים באתר.':'עדיין אין מאמרים בנושא הזה.')+'</p>');el.querySelectorAll('.sbc').forEach(function(b){b.onclick=function(){CSUB=b.getAttribute('data-s');drawArts()}});wireMore(el);return}
+ if(!Q.trim()){var FT=false;el.innerHTML=chips+(base.length?'<div class="grid">'+grpHtml(base)+'</div>':'<p class="empty">'+(cur==='הכול'?'עדיין אין מאמרים באתר.':'עדיין אין מאמרים בנושא הזה.')+'</p>');el.querySelectorAll('.sbc').forEach(function(b){b.onclick=function(){CSUB=b.getAttribute('data-s');drawArts()}});wireMore(el);return}
  var r=searchList(Q).filter(function(x){return base.indexOf(x.a)>=0});
  el.innerHTML='<p class="hint" style="margin:18px 0 0">'+(r.length?'נמצאו '+r.length+' מאמרים':'לא נמצאו מאמרים עם המילים האלה.'+(S.aiOn?' נסו את "חיפוש חכם" ותארו במילים שלכם מה אתם מחפשים.':''))+'</p>'+
   (r.length?'<div class="grid">'+r.map(function(x){return card(x.a,x.snip)}).join('')+'</div>':'');wireMore(el)}
+/* סידור המאמרים לפי נושא ותת־נושא, כך שמאמרים קשורים יופיעו צמודים, וסדרה ברצף */
+function grpHtml(base){var TL=(S.topics||[]).map(function(t){return String(t||'').trim()}),G={},ord=[];
+ function last(a){var d=pdate(a);return d?+d:0}
+ base.forEach(function(a){var t=a.topic||'שונות',k=t+'\u0001'+(a.sub||'');if(!G[k]){G[k]={t:t,s:a.sub||'',L:[],m:0};ord.push(k)}G[k].L.push(a);G[k].m=Math.max(G[k].m,last(a))});
+ /* סדרה נשארת יחד בקבוצה של החלק הראשון שלה */
+ var seen={};ord.forEach(function(k){G[k].L=G[k].L.filter(function(a){var c=chainOf(a);if(c.length<2)return true;var f=c[0].id;if(seen[f]&&seen[f]!==k)return false;seen[f]=seen[f]||k;return true})});
+ Object.keys(seen).forEach(function(f){var k=seen[f],c=chainOf(base.find(function(a){return a.id===f})||{id:f}).filter(function(x){return base.indexOf(x)>=0});c.forEach(function(x){if(G[k].L.indexOf(x)<0)G[k].L.push(x)})});
+ ord=ord.filter(function(k){return G[k].L.length});
+ ord.sort(function(x,y){var a=G[x],b=G[y],ia=TL.indexOf(a.t),ib=TL.indexOf(b.t);ia=ia<0?99:ia;ib=ib<0?99:ib;if(ia!==ib)return ia-ib;var sa=a.L.length<2,sb=b.L.length<2;if(!a.s!==!b.s)return a.s?-1:1;if(sa!==sb)return sa?1:-1;return b.m-a.m});
+ var multi=ord.length>1,lastT='';
+ return ord.map(function(k){var g=G[k],out=[],done={};
+  g.L.sort(function(x,y){return last(y)-last(x)});
+  g.L.forEach(function(a){if(done[a.id])return;var c=chainOf(a).filter(function(x){return g.L.indexOf(x)>=0});if(c.length<2){out.push(a);done[a.id]=1;return}
+   if(out.length%2===1)out.push(null);c.forEach(function(x){if(!done[x.id]){out.push(x);done[x.id]=1}})});
+  while(out.length&&out[out.length-1]===null)out.pop();
+  var head='';if(multi){var nm=g.s||g.t;head='<div class="gsec">'+(cur==='הכול'&&g.t!==lastT&&g.s?'<span class="gt">'+esc(g.t)+' · </span>':'')+esc(nm)+' <small>'+g.L.length+'</small></div>';lastT=g.t}
+  if(multi&&out.length===1)return '<div class="gone">'+head.replace('class="gsec"','class="gsec gs1"')+card(out[0])+'</div>';
+  return head+out.map(function(a){return a?card(a):'<div class="gfill" aria-hidden="true"></div>'}).join('')}).join('')}
 /* חיפוש */
 var TXT={},TXTP=null;
 function nrm(s){return String(s||'').replace(/[֑-ׇ]/g,'').replace(/[״"׳'`]/g,'').replace(/\s+/g,' ').toLowerCase()}
