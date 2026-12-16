@@ -621,7 +621,11 @@ function loadShabbat(){var k='shb3_'+new Date().toDateString(),c=ls(k);if(c){SHB
   function tm(x){return x?new Date(x.date).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'}):''}
   var p=[];if(par)p.push('<b>'+esc(par.hebrew||par.title)+'</b>');
   if(!p.length)return;SHB='<a href="https://www.hebcal.com" target="_blank" rel="noopener" title="מקור: Hebcal.com" style="color:inherit;text-decoration:none">'+p.join(' · ')+'</a>';ls(k,SHB);drawBar()}).catch(function(){})}
-function vtxt(k){if(!statsOk)return '';var own=isAdm();if(!cfg.showViews&&!own)return '';return ' · <span class="vw" style="font-size:inherit"'+(!cfg.showViews?' title="רק אתה רואה את זה. הגולשים לא רואים צפיות"':'')+'>👁 '+(stats[k]||0).toLocaleString('he-IL')+'&nbsp;צפיות'+(!cfg.showViews?' (רק אתה רואה)':'')+'</span>'}
+function vtxt(k){if(!statsOk)return '';var own=isAdm();if(!cfg.showViews&&!own)return '';var c=(stats[k]||0).toLocaleString('he-IL');
+ if(!own)return ' · <span class="vw" style="font-size:inherit">👁 '+c+'&nbsp;צפיות</span>';
+ return ' · <span class="vw vwt" role="button" title="לחיצה כאן מחליפה: להציג לגולשים את מספר הצפיות, או להסתיר מהם. אתה תמיד רואה." style="font-size:inherit;cursor:pointer;border-bottom:1px dashed currentColor">👁 '+c+'&nbsp;צפיות '+(cfg.showViews?'(👀 הגולשים רואים · לחיצה להסתרה)':'(🙈 מוסתר מהגולשים · לחיצה להצגה)')+'</span>'}
+document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('.vwt');if(!t)return;e.preventDefault();e.stopPropagation();if(t.getAttribute('data-busy'))return;t.setAttribute('data-busy','1');t.style.opacity='.5';
+ try{ensTK();var o=await readCfg();o.c.showViews=!cfg.showViews;await writeCfg(o,'toggle views');cfg.showViews=o.c.showViews;document.querySelectorAll('.vwt').forEach(function(x){x.outerHTML=vtxt('_').replace(/^ · /,'').replace(/👁 [\d,]+/,x.textContent.match(/👁 [\d,]+/)[0])})}catch(err){alert('השמירה נכשלה: '+(err&&err.message||err));t.style.opacity='';t.removeAttribute('data-busy')}},true);
 function sideHtml(){var now=Date.now(),M=30*864e5,up=[];
  news.forEach(function(n){up.push({t:new Date(n.ts),h:linkify(n.text)})});
  arts.forEach(function(a){var d=pdate(a);if(d&&now-d<M)up.push({t:d,h:'<span class="nk">📄 מאמר חדש</span><a href="#a-'+esc(a.id)+'">'+esc(a.title)+'</a>'})});
