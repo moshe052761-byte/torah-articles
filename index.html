@@ -419,12 +419,12 @@ function wireFb(a){var box=document.getElementById('fbk');if(!box)return;var key
  var sb=document.getElementById('fbs');if(sb)sb.onclick=async function(){var t=document.getElementById('fbt').value.trim();if(!t){document.getElementById('fbm').textContent='אפשר לכתוב הערה, או פשוט להשאיר כך. תודה!';return}sb.disabled=true;
   await notifyPost({action:'contact',name:document.getElementById('fbn').value.trim()||'קורא באתר',contact:'',kind:'הערה על מאמר'+(rate?' ('+rate+')':''),text:'המאמר: '+a.title+'\n'+SITE_URL+'#a-'+a.id+'\n\n'+t});
   document.getElementById('fbf').innerHTML='<p>✓ ההערה נשלחה לבעל האתר. תודה רבה!</p>'}}
-function supText(){return S.donText||'כל מי שרוצה להיות שותף בהפצת תורה ודעת, ולסייע לאתר ולפרסומים שבו, הכרוכים בזמן רב ובהוצאות, מוזמן לסייע בכל סכום, כפי נדבת ליבו. והריהו שותף בזיכוי הרבים, וזכות המצווה תעמוד לו, ויבורך מפי עליון. מי שרוצה, יכול גם להשאיר שמות, ויתפללו עליהם ובעבורם.'}
+function supText(){return S.donText||'כל מי שרוצה להיות שותף בהפצת תורה ודעת, ולסייע לאתר ולפרסומים שבו, הכרוכים בזמן רב ובהוצאות, מוזמן לסייע בכל סכום, כפי נדבת ליבו. והריהו שותף בזיכוי הרבים, וזכות המצווה תעמוד לו, ויבורך מפי עליון. מי שרוצה, יכול גם להשאיר שמות לתפילה.'}
 function supportPage(){var bank=(S.donBank||'').trim(),bit=(S.donBit||'').trim(),sup=(S.supList||'').trim(),pn=(S.prayList||'').trim(),own=isAdm();
  app.innerHTML='<article class="art sup"><a class="back" href="#">חזרה לכל המאמרים</a><h1>🤝 שותפות בהפצת תורה ודעת</h1><p class="lead">'+esc(supText())+'</p>'+
  '<div class="supg"><div class="supc"><h2>🏦 העברה בנקאית</h2>'+(bank?'<div class="supb">'+esc(bank).replace(/\n/g,'<br>')+'</div><button class="btn alt" data-copy="'+esc(bank)+'" style="margin-top:8px">העתקת הפרטים</button>':'<p class="hint">פרטי החשבון יפורסמו כאן בקרוב. בינתיים אפשר להשאיר פרטים בטופס.</p>')+'</div>'+
  (bit?'<div class="supc"><h2>📱 ביט / פייבוקס</h2><div class="supb">'+esc(bit)+'</div></div>':'')+
- '<div class="supc"><h2>🙏 שמות לתפילה</h2><p>אפשר להשאיר בטופס למטה שמות, ויתפללו עליהם ובעבורם. <b>השמות נשארים אצל בעל האתר בלבד</b>, אלא אם תבקשו לפרסם אותם.</p></div>'+
+ '<div class="supc"><h2>🙏 שמות לתפילה</h2><p>אפשר להשאיר בטופס למטה שמות לתפילה. <b>השמות נשארים אצל בעל האתר בלבד</b>, אלא אם תבקשו לפרסם אותם.</p></div>'+
  '</div>'+
  (sup?'<div class="supc"><h2>💐 תודה לשותפים</h2><p>'+esc(sup).replace(/\n/g,' · ')+'</p></div>':'')+
  (pn?'<div class="supc"><h2>🙏 נא להתפלל על</h2><p>'+esc(pn).replace(/\n/g,' · ')+'</p></div>':'')+
