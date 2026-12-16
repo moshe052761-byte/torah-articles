@@ -21,7 +21,8 @@
     "path": "uploads/xmxpwx9l1-mxpwx9l1-1.pdf",
     "type": "application/pdf"
    }
-  ]
+  ],
+  "sub": "תפילה וברכות"
  },
  {
   "id": "xmxpwmh4a",
@@ -45,7 +46,9 @@
     "path": "uploads/xmxpwmh4a-mxpwmh4a-1.pdf",
     "type": "application/pdf"
    }
-  ]
+  ],
+  "sub": "שבת",
+  "rel": "xmxpwm7yk"
  },
  {
   "id": "xmxpwm7yk",
@@ -69,7 +72,8 @@
     "path": "uploads/xmxpwm7yk-mxpwm7yk-1.pdf",
     "type": "application/pdf"
    }
-  ]
+  ],
+  "sub": "שבת"
  },
  {
   "id": "xmxpwh6r7",
