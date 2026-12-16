@@ -183,7 +183,26 @@ header .hsm{inset-inline-start:auto!important;inset-inline-end:0}
 .grid{gap:12px!important;padding-top:10px!important}
 .card{padding:11px 16px 10px!important;border-radius:12px!important}.card h2{font-size:19px!important;margin:3px 0 4px!important;line-height:1.35!important}.card p{font-size:14.5px!important;line-height:1.55!important}.card .tag{font-size:12.5px}.cfoot{margin-top:6px!important}
 @media(max-width:640px){header .wrap{grid-template-areas:'logo logo' 'sub sub' 'nav nav' 'dt dt'!important}.hdate{text-align:center;font-size:13px}}
-@media(max-width:640px){.hsubp{position:fixed!important;top:150px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:300px}}</style>
+@media(max-width:640px){.hsubp{position:fixed!important;top:150px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:300px}}/* academic */
+header{background:#FBFAF6!important;border-top:3px solid #1B2F4E!important;border-image:none!important;border-bottom:3px double #C9BFA8!important}
+header .logo{background:none!important;color:#1B2F4E!important;-webkit-text-fill-color:#1B2F4E;font-weight:700!important;font-size:clamp(30px,4.4vw,48px)!important;letter-spacing:clamp(2px,.9vw,10px)!important}
+header .brandw .sub{color:#8A6D3B!important;font:400 14px var(--serif)!important;letter-spacing:2px!important}
+.top a,.top a.nv0,.top a.nv1,.top a.nv2,.top a.nv3,.hsubb,header .hsb{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:#1B2F4E!important;font:500 14.5px var(--sans)!important;padding:4px 10px!important;box-shadow:none!important}
+.top a:hover,.hsubb:hover,header .hsb:hover{border-bottom-color:#C9BFA8!important}
+.top a.on{background:transparent!important;color:#8C1C13!important;border-bottom-color:#8C1C13!important;font-weight:700!important}
+.top>*+*{border-inline-start:1px solid #E3DED2!important}
+.hdate{color:#5A6478!important;font-size:13.5px!important}.yinf{color:#8A6D3B}
+.tiles .tile,.tiles .tile:nth-child(n){background:#fff!important;border:1px solid #D8D2C2!important;color:#1B2F4E!important;border-radius:4px!important;font-weight:500!important}
+.tiles .tile small{background:#F1EDE3!important;color:#5A6478!important;border-radius:3px!important}
+.tiles .tile.on{background:#1B2F4E!important;border-color:#1B2F4E!important;color:#fff!important;background-image:none!important}.tiles .tile.on small{background:rgba(255,255,255,.18)!important;color:#fff!important}
+.card,#alist .card:not(.inser):nth-child(n){border:1px solid #E3DED2!important;border-top:2px solid #1B2F4E!important;border-radius:4px!important;box-shadow:none!important;background:#fff}
+.card:hover{box-shadow:0 3px 14px rgba(27,47,78,.10)!important;border-color:#C9BFA8!important}
+.card h2{color:#1B2F4E;font-weight:700!important}
+.sidebox{border-radius:4px!important;box-shadow:none!important;border:1px solid #E3DED2!important}.sidebox h3{color:#1B2F4E!important;border-bottom:1px solid #C9BFA8!important}
+.sbar input,.sbar button{border-radius:4px!important}
+.hsubp,.hsm{border-radius:6px!important;border-color:#C9BFA8!important}
+@media(prefers-color-scheme:dark){header{background:var(--s)!important}header .logo{color:#E8EDF7!important;-webkit-text-fill-color:#E8EDF7}.top a,.hsubb,header .hsb{color:var(--ink)!important}.card,.tiles .tile{background:var(--s)!important}}
+@media(max-width:640px){.hdate{white-space:normal!important;line-height:1.5}}</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -679,8 +698,9 @@ function drawSubAll(){var el=document.getElementById('subAll');if(!el||!S.notify
  var e=document.getElementById('saem');e.value=ls('c_mail')||'';
  document.getElementById('sago').onclick=async function(){var em=e.value.trim(),m=document.getElementById('samsg');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='כתובת המייל לא תקינה.';return}
   this.disabled=true;ls('c_mail',em);await notifyPost({action:'follow',thread:'*',email:em,title:'כל העדכונים באתר'});m.textContent='✓ נרשמת. תקבל מייל על כל מאמר חדש ועל כל תשובה של הרב.';this.disabled=false}}
+function yInfo(d){var p=hp(d),y=p?parseInt(String(p.year).replace(/\D/g,''),10):0;if(!y)return '';var k=y%7||7,nm=['','ראשונה','שנייה','שלישית','רביעית','חמישית','שישית'],sh=k===7?'שנת השמיטה':'שנה '+nm[k]+' לשמיטה',lp=((7*y+1)%19)<7;return ' · <span class="yinf">'+sh+(lp?' · שנה מעוברת':'')+'</span>'}
 function drawBar(){drawSubAll();var el=document.getElementById('db');if(!el)return;var d=new Date(),ev=hEvents(d);
- el.innerHTML='<span>'+esc(d.toLocaleDateString('he-IL',{weekday:'long'})+', '+hd(d)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' · '+d.toLocaleDateString('he-IL',{month:'long'})+' '+d.getFullYear())+(ev.length?' · <span class="ev">'+esc(ev.join(' · '))+'</span>':'')+(SHB?' · '+SHB:'')+'</span>'+(vtxt('site','צפיות באתר').replace(/^ · /,'')||'')}
+ el.innerHTML='<span>'+esc(d.toLocaleDateString('he-IL',{weekday:'long'})+', '+hd(d)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' · '+d.toLocaleDateString('he-IL',{month:'long'})+' '+d.getFullYear())+(ev.length?' · <span class="ev">'+esc(ev.join(' · '))+'</span>':'')+(SHB?' · '+SHB:'')+yInfo(d)+'</span>'+(vtxt('site','צפיות באתר').replace(/^ · /,'')||'')}
 /* מועדים, צומות, ראש חודש וספירת העומר (לוח ארץ ישראל) */
 function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12)}
 function hm(d){var p=hp(d);return p?{m:p.month,d:+p.day}:{m:'',d:0}}
