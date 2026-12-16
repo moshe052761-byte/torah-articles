@@ -285,13 +285,49 @@ header nav.top>a.live[style*='none']{display:none!important}
 .tiles .tile.on,.tiles .tile.all.on{background:linear-gradient(135deg,#0FA3A3,#1E6FD9)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 6px 18px rgba(30,111,217,.35)!important}
 .tiles .tile.on small{background:rgba(255,255,255,.25)!important;color:#fff!important}
 </style>
+<style id="tropic">
+@media not (prefers-color-scheme:dark){
+.tiles{justify-content:flex-end!important;gap:10px!important}
+.tiles>.srt{margin-inline-end:6px!important;padding-inline-end:0!important}
+body{background:
+ radial-gradient(900px 500px at 100% 0%,rgba(19,168,158,.16),transparent 60%),
+ radial-gradient(800px 500px at 0% 10%,rgba(255,138,107,.14),transparent 60%),
+ radial-gradient(900px 700px at 50% 100%,rgba(124,201,78,.14),transparent 60%),
+ linear-gradient(180deg,#FFF8EC 0%,#F1FBF6 45%,#E8F6FB 100%)!important;background-attachment:fixed!important}
+header{background:linear-gradient(180deg,#FFFDF7,#FFF6E6)!important;border-bottom:0!important;position:relative}
+header:after{content:'';position:absolute;inset:auto 0 0 0;height:5px;background:linear-gradient(90deg,#13A89E,#7CC94E,#F4BE3A,#FF8A6B,#EC6FA9,#3D8EDB,#13A89E)}
+#lg.logo{background:linear-gradient(90deg,#0B7A75,#13A89E 30%,#2E8B3A 55%,#E0703F 80%,#C2185B)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+
+.sbar input{border:2px solid #9FE3D9!important;background:#fff!important;border-radius:99px!important;box-shadow:0 3px 12px rgba(19,168,158,.12)}
+.sbar input:focus{border-color:#13A89E!important;outline:0;box-shadow:0 0 0 4px rgba(19,168,158,.18)!important}
+.sbar button{border-radius:99px!important;background:linear-gradient(135deg,#FFB347,#FF7E5F)!important;color:#fff!important;border:0!important;font-weight:700!important}
+html body #alist .card:not(.zz):nth-child(n){border:1px solid rgba(19,168,158,.12)!important;border-radius:18px!important;background:#fff!important;box-shadow:0 4px 18px rgba(11,79,108,.08)!important;border-top:5px solid #13A89E!important;transition:transform .18s,box-shadow .18s!important}
+html body #alist .card:not(.zz):hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(11,79,108,.16)!important}
+html body #alist .grid>.card:not(.zz):nth-child(6n+1),html body #alist .gone:nth-child(6n+1) .card:not(.zz){border-top-color:#13A89E!important}
+html body #alist .grid>.card:not(.zz):nth-child(6n+2),html body #alist .gone:nth-child(6n+2) .card:not(.zz){border-top-color:#FF8A6B!important}
+html body #alist .grid>.card:not(.zz):nth-child(6n+3),html body #alist .gone:nth-child(6n+3) .card:not(.zz){border-top-color:#F4BE3A!important}
+html body #alist .grid>.card:not(.zz):nth-child(6n+4),html body #alist .gone:nth-child(6n+4) .card:not(.zz){border-top-color:#7CC94E!important}
+html body #alist .grid>.card:not(.zz):nth-child(6n+5),html body #alist .gone:nth-child(6n+5) .card:not(.zz){border-top-color:#EC6FA9!important}
+html body #alist .grid>.card:not(.zz):nth-child(6n),html body #alist .gone:nth-child(6n) .card:not(.zz){border-top-color:#3D8EDB!important}
+.card h2{color:#0B4F6C!important}
+.pill.sub{background:#E3F7E0!important;color:#2E6B1F!important}
+.pill.ser{background:#DDF4FA!important;color:#0B5C7A!important}
+.pill.pubp{background:#FFF0D6!important;color:#8A5200!important}
+.gsec{color:#0B7A75!important;font-weight:700!important;border-bottom:3px solid transparent!important;border-image:linear-gradient(90deg,transparent,#F4BE3A,#13A89E) 1!important}
+.gsec:before{content:'🌿 '}
+.gsec small{background:#FFE6DC!important;color:#9A3A1E!important;border-radius:99px!important;padding:0 8px!important}
+#nav a.on,nav a.on{color:#E0703F!important;border-color:#E0703F!important}
+footer{background:linear-gradient(90deg,#0B7A75,#13A89E,#2E8B3A)!important;color:#EFFFFB!important;border-top:0!important}
+footer a{color:#FFF3CF!important}
+}
+</style>
 </head>
 <body>
 <div id="abar"></div><header><div class="wrap"><div class="brandw"><a href="#"><div class="logo" id="lg">מאמרי תורה ודעת</div><div class="sub" id="sb">בירורי אמונה הלכה ואקטואליה.</div></a><span class="hshare"><button type="button" class="hsb" title="לשלוח את הקישור לאתר לחבר">📤 שיתוף האתר</button><span class="hsm"><button type="button" data-shs="copy">📋 העתקת הקישור</button><button type="button" data-shs="wa">וואטסאפ</button><button type="button" data-shs="mail">מייל (ג׳ימייל)</button><button type="button" data-shs="mail2">מייל (תוכנת מייל אחרת)</button></span></span></div><div class="hdate" id="db"></div><nav class="top" id="nav"></nav></div></header>
 <main class="wrap" id="app"></main>
 <footer><div class="wrap"><div class="shsite">📤 <b>לשתף את האתר:</b> <a class="shu" href="./">🔗 מאמרי תורה ודעת</a> <button type="button" class="chip" data-shs="copy">📋 העתקת הקישור</button> <a class="chip" data-shs="wa" href="#" >וואטסאפ</a> <a class="chip" data-shs="mail" href="#">מייל</a></div><div id="subAll"></div><div class="d2copy" id="d2copy"></div><span id="fadm" style="display:none"><a href="#admin">ניהול האתר</a> · <a href="#login">כניסת כותבים</a> <span id="auSt" class="hint"></span></span></div></footer>
 <script>
-var SITE_VER='20261216223826';var app=document.getElementById('app'),arts=[],cur='הכול';
+var SITE_VER='20261216224517';var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
