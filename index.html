@@ -267,13 +267,31 @@ header nav.top>a.live[style*='none']{display:none!important}
 #d2top:hover{background:#B37722}
 @media(max-width:640px){.d2hero{padding:28px 16px 22px}.d2pn{grid-template-columns:1fr}.d2pn .nx:only-child{grid-column:1}.d2pn .nx{text-align:right}}
 </style>
+<style id="medi">
+.tiles{align-items:center!important;margin-top:12px!important}
+.tiles>.srt{margin:0!important;margin-inline-end:auto!important;padding-inline-end:24px}
+.srt label{color:#0E6E78!important;font-weight:600}
+.srt select{border:2px solid #3CC4C0!important;border-radius:99px!important;background:linear-gradient(135deg,#E9FBF8,#FFF4E3)!important;color:#0B4F6C!important;font-weight:600!important;padding:6px 14px!important;box-shadow:0 2px 8px rgba(60,196,192,.25)}
+.tiles .tile,.tiles .tile:nth-child(n){border-radius:99px!important;font-weight:600!important;border-width:2px!important;transition:transform .15s,box-shadow .15s!important}
+.tiles .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(11,79,108,.18)!important}
+.tiles .tile:nth-of-type(6n+1){background:#DDF7F4!important;border-color:#3CC4C0!important;color:#0B5C5A!important}
+.tiles .tile:nth-of-type(6n+2){background:#FFE6DC!important;border-color:#FF8A6B!important;color:#9A3A1E!important}
+.tiles .tile:nth-of-type(6n+3){background:#FFF3CF!important;border-color:#F4BE3A!important;color:#7A5200!important}
+.tiles .tile:nth-of-type(6n+4){background:#DDEEFF!important;border-color:#3D8EDB!important;color:#174A82!important}
+.tiles .tile:nth-of-type(6n+5){background:#E8F8D9!important;border-color:#7CC94E!important;color:#2F6413!important}
+.tiles .tile:nth-of-type(6n){background:#FCE3F0!important;border-color:#EC6FA9!important;color:#8A1F55!important}
+.tiles .tile small{background:rgba(255,255,255,.75)!important;color:inherit!important;border-radius:99px!important;padding:1px 8px!important}
+.tiles .tile.all:not(.on){background:#fff!important;border-color:#0FA3A3!important;color:#0B4F6C!important}
+.tiles .tile.on,.tiles .tile.all.on{background:linear-gradient(135deg,#0FA3A3,#1E6FD9)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 6px 18px rgba(30,111,217,.35)!important}
+.tiles .tile.on small{background:rgba(255,255,255,.25)!important;color:#fff!important}
+</style>
 </head>
 <body>
 <div id="abar"></div><header><div class="wrap"><div class="brandw"><a href="#"><div class="logo" id="lg">מאמרי תורה ודעת</div><div class="sub" id="sb">בירורי אמונה הלכה ואקטואליה.</div></a><span class="hshare"><button type="button" class="hsb" title="לשלוח את הקישור לאתר לחבר">📤 שיתוף האתר</button><span class="hsm"><button type="button" data-shs="copy">📋 העתקת הקישור</button><button type="button" data-shs="wa">וואטסאפ</button><button type="button" data-shs="mail">מייל (ג׳ימייל)</button><button type="button" data-shs="mail2">מייל (תוכנת מייל אחרת)</button></span></span></div><div class="hdate" id="db"></div><nav class="top" id="nav"></nav></div></header>
 <main class="wrap" id="app"></main>
 <footer><div class="wrap"><div class="shsite">📤 <b>לשתף את האתר:</b> <a class="shu" href="./">🔗 מאמרי תורה ודעת</a> <button type="button" class="chip" data-shs="copy">📋 העתקת הקישור</button> <a class="chip" data-shs="wa" href="#" >וואטסאפ</a> <a class="chip" data-shs="mail" href="#">מייל</a></div><div id="subAll"></div><div class="d2copy" id="d2copy"></div><span id="fadm" style="display:none"><a href="#admin">ניהול האתר</a> · <a href="#login">כניסת כותבים</a> <span id="auSt" class="hint"></span></span></div></footer>
 <script>
-var SITE_VER='20261216223352';var app=document.getElementById('app'),arts=[],cur='הכול';
+var SITE_VER='20261216223826';var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
@@ -662,7 +680,7 @@ function drawArts(){var el=document.getElementById('alist');if(!el)return;
  if(CSUB)base=base.filter(function(a){return subsOf(a).indexOf(CSUB)>=0});
  (function(){var out=[],done={};base.forEach(function(a){if(done[a.id])return;var c=chainOf(a).filter(function(x){return base.indexOf(x)>=0});if(c.length<2){out.push(a);done[a.id]=1;return}c.forEach(function(x){if(!done[x.id]){out.push(x);done[x.id]=1}})});base=out})();
  var SO=ls('asort')||'';if(['new','old','az'].indexOf(SO)<0)SO='';var srt=base.length>1?'<div class="srt"><label for="asrt">סידור המאמרים:</label> <select id="asrt">'+[['','לפי נושא'],['new','מהחדש לישן'],['old','מהישן לחדש'],['az','לפי שם (א–ת)']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===SO?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>':'';function pd(a){var d=pdate(a);return d?+d:0}var flat=SO?base.slice().sort(function(x,y){return SO==='new'?pd(y)-pd(x):SO==='old'?pd(x)-pd(y):String(x.title||'').localeCompare(String(y.title||''),'he')}):null;
- if(!Q.trim()){var FT=false;el.innerHTML=chips+srt+(base.length?'<div class="grid">'+(flat?flat.map(function(a){return card(a)}).join(''):grpHtml(base))+'</div>':'<p class="empty">'+(cur==='הכול'?'עדיין אין מאמרים באתר.':'עדיין אין מאמרים בנושא הזה.')+'</p>');el.querySelectorAll('.sbc').forEach(function(b){b.onclick=function(){CSUB=b.getAttribute('data-s');drawArts()}});var ss=document.getElementById('asrt');if(ss)ss.onchange=function(){ls('asort',ss.value||null);drawArts()};wireMore(el);return}
+ if(!Q.trim()){var FT=false;el.innerHTML=chips+srt+(base.length?'<div class="grid">'+(flat?flat.map(function(a){return card(a)}).join(''):grpHtml(base))+'</div>':'<p class="empty">'+(cur==='הכול'?'עדיין אין מאמרים באתר.':'עדיין אין מאמרים בנושא הזה.')+'</p>');el.querySelectorAll('.sbc').forEach(function(b){b.onclick=function(){CSUB=b.getAttribute('data-s');drawArts()}});(function(){var o=document.querySelector('.tiles > .srt');if(o)o.remove();var n=el.querySelector('.srt'),tl=document.querySelector('.tiles');if(n&&tl)tl.insertBefore(n,tl.firstChild)})();var ss=document.getElementById('asrt');if(ss)ss.onchange=function(){ls('asort',ss.value||null);drawArts()};wireMore(el);return}
  var r=searchList(Q).filter(function(x){return base.indexOf(x.a)>=0});
  el.innerHTML='<p class="hint" style="margin:18px 0 0">'+(r.length?'נמצאו '+r.length+' מאמרים':'לא נמצאו מאמרים עם המילים האלה.'+(S.aiOn?' נסו את "חיפוש חכם" ותארו במילים שלכם מה אתם מחפשים.':''))+'</p>'+
   (r.length?'<div class="grid">'+r.map(function(x){return card(x.a,x.snip)}).join('')+'</div>':'');wireMore(el)}
