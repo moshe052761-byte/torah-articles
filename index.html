@@ -425,7 +425,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(navigator.share&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){navigator.share({title:t,url:u}).catch(function(){});return}
  var done=function(){var o=b.textContent;b.textContent='✓ הקישור הועתק. אפשר להדביק ולשלוח';setTimeout(function(){b.textContent=o},2500)};
  try{navigator.clipboard.writeText(u).then(done,function(){prompt('העתיקו את הקישור:',u)})}catch(err){prompt('העתיקו את הקישור:',u)}});
-function supText(){return S.donText||'כל מי שרוצה להיות שותף בהפצת תורה ודעת, ולסייע לאתר ולפרסומים שבו, הכרוכים בזמן רב ובהוצאות, מוזמן לסייע בכל סכום, כפי נדבת ליבו. והריהו שותף בזיכוי הרבים, וזכות המצווה תעמוד לו, ויבורך מפי עליון. מי שרוצה, יכול גם להשאיר שמות לתפילה.'}
+function supText(){return S.donText||'כל מי שרוצה להיות שותף בהפצת תורה ודעת, ולסייע לאתר ולפרסומים שבו, הכרוכים בזמן רב ובהוצאות, מוזמן לסייע בכל סכום, כפי נדבת ליבו. יש בסיוע זה מצווה כפולה: מצווה שבין אדם למקום, בהפצת תורת ה׳ ודעתו בעולם, ומצווה שבין אדם לחברו, בזיכוי הרבים. וזכות המצווה תעמוד לו, ויבורך מפי עליון. מי שרוצה, יכול גם להשאיר שמות לתפילה.'}
 function supportPage(){var bank=(S.donBank||'').trim(),bit=(S.donBit||'').trim(),sup=(S.supList||'').trim(),pn=(S.prayList||'').trim(),own=isAdm();
  app.innerHTML='<article class="art sup"><a class="back" href="#">חזרה לכל המאמרים</a><h1>🤝 תמיכה באתר</h1><p class="lead">'+esc(supText())+'</p>'+
  '<div class="supg"><div class="supc"><h2>🏦 העברה בנקאית</h2>'+(bank?'<div class="supb">'+esc(bank).replace(/\n/g,'<br>')+'</div><button class="btn alt" data-copy="'+esc(bank)+'" style="margin-top:8px">העתקת הפרטים</button>':'<p class="hint">פרטי החשבון יפורסמו כאן בקרוב. בינתיים אפשר להשאיר פרטים בטופס.</p>')+'</div>'+
