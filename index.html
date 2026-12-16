@@ -170,7 +170,7 @@ var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
-var db=null,stats={},cfg={showViews:false,hidden:[],okImg:[]};
+var db=null,stats={},cfg={showViews:false,vs:{},hidden:[],okImg:[]};
 var S={name:'מאמרי תורה ודעת',sub:'בירור (א) אמיתות ואמינות תורת הסוד, וגם הלכה ואקטואליה',heroT:'מאמרי תורה ודעת',heroP:'מאמרים ומחשבות על תורת הסוד, הלכה ואקטואליה.',topics:null,showDates:true,aiOn:false,aiModel:'gemini-3.5-flash-lite',rcKey:'',notifyUrl:''};
 var answers=[],Q='';
 function applyS(){var l=document.getElementById('lg'),b=document.getElementById('sb');if(l)l.textContent=S.name;if(b){b.textContent=S.sub;b.style.display=S.sub?'':'none'}document.title=S.name}
@@ -196,8 +196,8 @@ async function load(){try{var r=await fetch('articles.json?'+Date.now());arts=r.
  try{var nr=await fetch('news.json?'+Date.now());if(nr.ok){news=await nr.json();if(!Array.isArray(news))news=[]}}catch(e){}
  try{var lr=await fetch('links.json?'+Date.now());if(lr.ok){links=await lr.json();if(!Array.isArray(links))links=[]}}catch(e){}
  ALLARTS=arts;applyHide();applyS();drawBar();loadShabbat();freshHide();
- try{var c=await fetch('config.json?'+Date.now());if(c.ok){var j=await c.json();cfg.showViews=!!j.showViews;cfg.hidden=j.hidden||[];cfg.okImg=j.okImg||[]}}catch(e){}
- if(cfg.showViews||ls('gh_token'))await loadStats();
+ try{var c=await fetch('config.json?'+Date.now());if(c.ok){var j=await c.json();cfg.showViews=!!j.showViews;cfg.vs=j.vs||{};cfg.hidden=j.hidden||[];cfg.okImg=j.okImg||[]}}catch(e){}
+ if(Object.keys(cfg.vs||{}).length||ls('gh_token'))await loadStats();
  if(!ls('gh_token'))bump('site');
  await loadCorners();drawBar();route();checkNew();if(ls('gh_token'))qaLoad().then(function(){drawABar(decodeURIComponent(location.hash.slice(1)))}).catch(function(){})}
 var ALLARTS=null;function isHid(a){return !!(S.hideAll||(S.hideT||[]).indexOf(a.topic||'שונות')>=0)}
@@ -586,7 +586,7 @@ function drawSubAll(){var el=document.getElementById('subAll');if(!el||!S.notify
  document.getElementById('sago').onclick=async function(){var em=e.value.trim(),m=document.getElementById('samsg');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='כתובת המייל לא תקינה.';return}
   this.disabled=true;ls('c_mail',em);await notifyPost({action:'follow',thread:'*',email:em,title:'כל העדכונים באתר'});m.textContent='✓ נרשמת. תקבל מייל על כל מאמר חדש ועל כל תשובה של הרב.';this.disabled=false}}
 function drawBar(){drawSubAll();var el=document.getElementById('db');if(!el)return;var d=new Date(),ev=hEvents(d);
- el.innerHTML='<span>'+esc(d.toLocaleDateString('he-IL',{weekday:'long'})+', '+hd(d)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' · '+d.toLocaleDateString('he-IL',{month:'long'})+' '+d.getFullYear())+(ev.length?' · <span class="ev">'+esc(ev.join(' · '))+'</span>':'')+(SHB?' · '+SHB:'')+'</span>'+(cfg.showViews&&statsOk?'<span class="vw">👁 '+(stats.site||0).toLocaleString('he-IL')+' צפיות באתר</span>':'')}
+ el.innerHTML='<span>'+esc(d.toLocaleDateString('he-IL',{weekday:'long'})+', '+hd(d)+' · '+d.getDate()+'/'+(d.getMonth()+1)+' · '+d.toLocaleDateString('he-IL',{month:'long'})+' '+d.getFullYear())+(ev.length?' · <span class="ev">'+esc(ev.join(' · '))+'</span>':'')+(SHB?' · '+SHB:'')+'</span>'+(vtxt('site','צפיות באתר').replace(/^ · /,'')||'')}
 /* מועדים, צומות, ראש חודש וספירת העומר (לוח ארץ ישראל) */
 function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12)}
 function hm(d){var p=hp(d);return p?{m:p.month,d:+p.day}:{m:'',d:0}}
@@ -621,11 +621,11 @@ function loadShabbat(){var k='shb3_'+new Date().toDateString(),c=ls(k);if(c){SHB
   function tm(x){return x?new Date(x.date).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'}):''}
   var p=[];if(par)p.push('<b>'+esc(par.hebrew||par.title)+'</b>');
   if(!p.length)return;SHB='<a href="https://www.hebcal.com" target="_blank" rel="noopener" title="מקור: Hebcal.com" style="color:inherit;text-decoration:none">'+p.join(' · ')+'</a>';ls(k,SHB);drawBar()}).catch(function(){})}
-function vtxt(k){if(!statsOk)return '';var own=isAdm();if(!cfg.showViews&&!own)return '';var c=(stats[k]||0).toLocaleString('he-IL');
- if(!own)return ' · <span class="vw" style="font-size:inherit">👁 '+c+'&nbsp;צפיות</span>';
- return ' · <span class="vw vwt" role="button" title="לחיצה כאן מחליפה: להציג לגולשים את מספר הצפיות, או להסתיר מהם. אתה תמיד רואה." style="font-size:inherit;cursor:pointer;border-bottom:1px dashed currentColor">👁 '+c+'&nbsp;צפיות '+(cfg.showViews?'(👀 הגולשים רואים · לחיצה להסתרה)':'(🙈 מוסתר מהגולשים · לחיצה להצגה)')+'</span>'}
-document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('.vwt');if(!t)return;e.preventDefault();e.stopPropagation();if(t.getAttribute('data-busy'))return;t.setAttribute('data-busy','1');t.style.opacity='.5';
- try{ensTK();var o=await readCfg();o.c.showViews=!cfg.showViews;await writeCfg(o,'toggle views');cfg.showViews=o.c.showViews;document.querySelectorAll('.vwt').forEach(function(x){x.outerHTML=vtxt('_').replace(/^ · /,'').replace(/👁 [\d,]+/,x.textContent.match(/👁 [\d,]+/)[0])})}catch(err){alert('השמירה נכשלה: '+(err&&err.message||err));t.style.opacity='';t.removeAttribute('data-busy')}},true);
+function vtxt(k,lbl){if(!statsOk)return '';var own=isAdm(),on=!!(cfg.vs||{})[k];if(!on&&!own)return '';var c=(stats[k]||0).toLocaleString('he-IL'),L=lbl||'צפיות';
+ if(!own)return ' · <span class="vw" style="font-size:inherit">👁 '+c+'&nbsp;'+L+'</span>';
+ return ' · <span class="vw vwt" data-k="'+esc(k)+'" data-l="'+esc(L)+'" role="button" title="לחיצה כאן מחליפה רק לגבי זה: להציג לגולשים את מספר הצפיות, או להסתיר מהם. אתה תמיד רואה." style="font-size:inherit;cursor:pointer;border-bottom:1px dashed currentColor">👁 '+c+'&nbsp;'+L+' '+(on?'(👀 הגולשים רואים · לחיצה להסתרה)':'(🙈 מוסתר מהגולשים · לחיצה להצגה)')+'</span>'}
+document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('.vwt');if(!t)return;e.preventDefault();e.stopPropagation();if(t.getAttribute('data-busy'))return;t.setAttribute('data-busy','1');t.style.opacity='.5';var k=t.getAttribute('data-k'),L=t.getAttribute('data-l');
+ try{ensTK();var o=await readCfg();o.c.vs=o.c.vs||{};if(o.c.vs[k])delete o.c.vs[k];else o.c.vs[k]=true;await writeCfg(o,'toggle views '+k);cfg.vs=o.c.vs;document.querySelectorAll('.vwt').forEach(function(x){if(x.getAttribute('data-k')===k)x.outerHTML=vtxt(k,L).replace(/^ · /,'')})}catch(err){alert('השמירה נכשלה: '+(err&&err.message||err));t.style.opacity='';t.removeAttribute('data-busy')}},true);
 function sideHtml(){var now=Date.now(),M=30*864e5,up=[];
  news.forEach(function(n){up.push({t:new Date(n.ts),h:linkify(n.text)})});
  arts.forEach(function(a){var d=pdate(a);if(d&&now-d<M)up.push({t:d,h:'<span class="nk">📄 מאמר חדש</span><a href="#a-'+esc(a.id)+'">'+esc(a.title)+'</a>'})});
@@ -771,8 +771,8 @@ async function readCfg(){var j=await api('config.json');if(!j)return{sha:null,c:
 function writeCfg(o,msg){return api('config.json','PUT',{message:msg,content:b64(JSON.stringify(o.c)),sha:o.sha||undefined})}
 async function drawStats(){var el=document.getElementById('st');if(!el)return;if(!db){el.textContent='Firebase לא נטען.';return}
  await loadStats();drawList();
- el.className='';el.innerHTML='<label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="sv" style="width:auto"'+(cfg.showViews?' checked':'')+'> להציג את מספר הצפיות לגולשים <span class="hint">(כשלא מסומן, רק אתה רואה את הצפיות, עם הכיתוב "רק אתה רואה")</span></label><p>צפיות באתר: <b>'+(stats.site||0)+'</b></p><h3 style="margin:16px 0 6px;font-size:20px">תגובות אחרונות</h3><div id="cc"></div>';
- document.getElementById('sv').onchange=async function(){var v=this.checked;try{var o=await readCfg();o.c.showViews=v;await writeCfg(o,'toggle views');cfg.showViews=v;say(v?'הצפיות יוצגו לצופים.':'הצפיות מוסתרות מהצופים.')}catch(e){say('השמירה נכשלה: '+e.message)}};
+ el.className='';el.innerHTML='<p class="hint">כדי להציג או להסתיר מהגולשים את מספר הצפיות, לוחצים על "👁 צפיות" ליד כל מאמר, או על "👁 צפיות באתר" בפס התאריך למעלה. כל אחד בנפרד.</p><p>צפיות באתר: <b>'+(stats.site||0)+'</b></p><h3 style="margin:16px 0 6px;font-size:20px">תגובות אחרונות</h3><div id="cc"></div>';
+ var _sv=document.getElementById('sv');if(_sv)_sv.onchange=async function(){var v=this.checked;try{var o=await readCfg();o.c.showViews=v;await writeCfg(o,'toggle views');cfg.showViews=v;say(v?'הצפיות יוצגו לצופים.':'הצפיות מוסתרות מהצופים.')}catch(e){say('השמירה נכשלה: '+e.message)}};
  var cc=document.getElementById('cc');
  try{var s=await db.collection('comments').orderBy('ts','desc').limit(100).get(),rows=[];
   s.forEach(function(d){var c=d.data(),t=arts.find(function(x){return x.id===c.article});
