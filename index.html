@@ -888,7 +888,7 @@ function voiceSearch(){var SR=window.SpeechRecognition||window.webkitSpeechRecog
  if(!SR){out.innerHTML='<p class="hint">הדיבור עובד רק בכרום או באדג׳.</p>';return}
  if(window._VS){window._VS._done=true;window._VS.stop();return}
  var r=new SR();r.lang='he-IL';r.continuous=true;r.interimResults=true;r._done=false;window._VS=r;var fin='';
- bt.textContent='✅ סיימתי, תחפש';bt.classList.add('rec');document.getElementById('xss').value='';ta.value='';out.innerHTML='<p class="hint">🎤 מקשיב... אפשר לדבר בנחת ולעצור לחשוב, אני ממשיך להקשיב. כשתסיים, לחץ על <b>"✅ סיימתי, תחפש"</b>.</p>';
+ bt.textContent='✅ סיימתי, תחפש';bt.classList.add('rec');ta.value='';out.innerHTML='<p class="hint">🎤 מקשיב... אפשר לדבר בנחת ולעצור לחשוב, אני ממשיך להקשיב. כשתסיים, לחץ על <b>"✅ סיימתי, תחפש"</b>.</p>';
  r.onresult=function(e){var tmp='';for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=(fin?' ':'')+e.results[i][0].transcript.trim();else tmp+=e.results[i][0].transcript}ta.value=(fin+' '+tmp).trim()};
  r.onerror=function(e){if(e.error==='not-allowed'){r._done=true;out.innerHTML='<p class="hint">צריך לאשר לדפדפן גישה למיקרופון.</p>'}};
  r.onend=function(){if(!r._done){try{r.start();return}catch(x){}}window._VS=null;bt.textContent='🎤 לחץ ודבר';bt.classList.remove('rec');if(ta.value.trim())extSearch2();else if(!/צריך/.test(out.textContent))out.innerHTML='<p class="hint">לא שמעתי. לחץ שוב על 🎤 ודבר.</p>'};
