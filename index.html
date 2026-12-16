@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head>
+<head><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta charset="utf-8">
 <title>מאמרי תורה ודעת – מאמרים של הרב דביר גדסי</title>
 <meta name="description" content="מאמרים, שאלות ותשובות של הרב דביר גדסי: בירור אמיתות ואמינות תורת הסוד, הלכה ואקטואליה.">
@@ -782,7 +782,7 @@ function escH(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){retur
 function staticPage(a,parts,all,dateStr,cs){var url=SITE_URL+'a/'+a.id+'.html',desc=(a.summary||parts.paras.slice(0,2).join(' ')).replace(/\s+/g,' ').slice(0,170);
  var others=(all||[]).filter(function(x){return x.id!==a.id}).slice(0,30);
  var ld={"@context":"https://schema.org","@type":"Article","headline":a.title,"description":desc,"inLanguage":"he","author":{"@type":"Person","name":"הרב דביר גדסי"},"mainEntityOfPage":url};if(a.iso)ld.datePublished=a.iso;
- return '<!DOCTYPE html>\n<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+ return '<!DOCTYPE html>\n<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="'+SITE_URL+'favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="'+SITE_URL+'apple-touch-icon.png">'+
  '<title>'+escH(a.title)+' | מאמרי תורה ודעת – הרב דביר גדסי</title><meta name="description" content="'+escH(desc)+'"><link rel="canonical" href="'+url+'">'+
  '<meta property="og:type" content="article"><meta property="og:title" content="'+escH(a.title)+'"><meta property="og:description" content="'+escH(desc)+'"><meta property="og:url" content="'+url+'"><meta property="og:site_name" content="מאמרי תורה ודעת"><meta property="og:locale" content="he_IL"><meta name="twitter:card" content="summary">'+
  '<scr'+'ipt type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'<\/scr'+'ipt>'+
@@ -804,7 +804,7 @@ async function threadCm(key){if(!db)return[];try{var s=await db.collection('comm
  s.forEach(function(d){var c=d.data();c.id=d.id;if(cfg.hidden.indexOf(d.id)<0&&c.text&&c.text!=='(תמונה)')a.push(c)});
  a.sort(function(x,y){return(x.ts?x.ts.seconds:9e9)-(y.ts?y.ts.seconds:9e9)});return a}catch(e){return[]}}
 function shellPage(o){/* o:{title,desc,url,ld,body,back,backTxt} */
- return '<!DOCTYPE html>\n<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+ return '<!DOCTYPE html>\n<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="'+SITE_URL+'favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="'+SITE_URL+'apple-touch-icon.png">'+
  '<title>'+escH(o.title)+' | מאמרי תורה ודעת – הרב דביר גדסי</title><meta name="description" content="'+escH(o.desc)+'"><link rel="canonical" href="'+o.url+'">'+
  '<meta property="og:type" content="article"><meta property="og:title" content="'+escH(o.title)+'"><meta property="og:description" content="'+escH(o.desc)+'"><meta property="og:url" content="'+o.url+'"><meta property="og:site_name" content="מאמרי תורה ודעת"><meta property="og:locale" content="he_IL">'+
  '<scr'+'ipt type="application/ld+json">'+JSON.stringify(o.ld).replace(/</g,'\\u003c')+'<\/scr'+'ipt>'+
