@@ -333,7 +333,7 @@ footer a{color:#FFF3CF!important}
 <main class="wrap" id="app"></main>
 <footer><div class="wrap"><div class="shsite">📤 <b>לשתף את האתר:</b> <a class="shu" href="./">🔗 מאמרי תורה ודעת</a> <button type="button" class="chip" data-shs="copy">📋 העתקת הקישור</button> <a class="chip" data-shs="wa" href="#" >וואטסאפ</a> <a class="chip" data-shs="mail" href="#">מייל</a></div><div id="subAll"></div><div class="d2copy" id="d2copy"></div><span id="fadm" style="display:none"><a href="#admin">ניהול האתר</a> · <a href="#login">כניסת כותבים</a> <span id="auSt" class="hint"></span></span></div></footer>
 <script>
-var SITE_VER='20261217070644';var app=document.getElementById('app'),arts=[],cur='הכול';
+var SITE_VER='20261217072012';var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
@@ -598,7 +598,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
 function supText(){return S.donText||'הפעילות באתר והפקת הפרסומים בו כרוכות בהשקעה מרובה של זמן ומשאבים. המעוניינים להיות שותפים בהפצת תורה ודעת מוזמנים לתמוך בפעילות זו בכל סכום, כנדבת ליבם.\nתמיכה זו משלבת מצווה שבין אדם למקום — הפצת תורת ה׳ ודעתו בעולם — ומצווה שבין אדם לחברו — זיכוי הרבים. זכות המצווה תעמוד לתומכים ויתברכו מפי עליון.\nהמעוניינים בכך מוזמנים לצרף גם שמות לתפילה.'}
 function supportPage(){var bank=(S.donBank||'').trim(),bit=(S.donBit||'').trim(),sup=(S.supList||'').trim(),pn=(S.prayList||'').trim(),own=isAdm();
  app.innerHTML='<article class="art sup"><a class="back" href="#">חזרה לכל המאמרים</a><h1>🤝 תמיכה באתר</h1>'+supText().split('\n').map(function(x){return '<p class="lead">'+esc(x)+'</p>'}).join('')+
- '<div class="supg"><div class="supc"><h2>🏦 העברה בנקאית</h2>'+(bank?'<div class="supb">'+esc(bank).replace(/\n/g,'<br>')+'</div><button class="btn alt" data-copy="'+esc(bank)+'" style="margin-top:8px">העתקת הפרטים</button>':'<p class="hint">פרטי החשבון יפורסמו כאן בקרוב. בינתיים אפשר להשאיר פרטים בטופס.</p>')+'</div>'+
+ '<div class="supg"><div class="supc"><h2>🏦 העברה בנקאית</h2>'+(bank?'<div class="supb">'+esc(bank).replace(/\n/g,'<br>')+'</div><button class="btn alt" data-copy="'+esc(bank)+'" style="margin-top:8px">העתקת הפרטים</button><p class="hint" style="margin:10px 0 0">🔁 <b>רוצים לתמוך כל חודש?</b> אפשר להגדיר <b>הוראת קבע</b> באתר או באפליקציה של הבנק שלכם, לפי הפרטים האלה. לוקח דקה, ואפשר לבטל בכל רגע.</p>':'<p class="hint">פרטי החשבון יפורסמו כאן בקרוב. בינתיים אפשר להשאיר פרטים בטופס.</p>')+'</div>'+
  (bit?'<div class="supc"><h2>📱 ביט / פייבוקס</h2><div class="supb">'+esc(bit)+'</div></div>':'')+
  '<div class="supc"><h2>🙏 שמות לתפילה</h2><p>אפשר להשאיר בטופס למטה שמות לתפילה. <b>השמות נשארים אצל בעל האתר בלבד</b>, אלא אם תבקשו לפרסם אותם.</p></div>'+
  '</div>'+
