@@ -333,7 +333,7 @@ footer a{color:#FFF3CF!important}
 <main class="wrap" id="app"></main>
 <footer><div class="wrap"><div class="shsite">📤 <b>לשתף את האתר:</b> <a class="shu" href="./">🔗 מאמרי תורה ודעת</a> <button type="button" class="chip" data-shs="copy">📋 העתקת הקישור</button> <a class="chip" data-shs="wa" href="#" >וואטסאפ</a> <a class="chip" data-shs="mail" href="#">מייל</a></div><div id="subAll"></div><div class="d2copy" id="d2copy"></div><span id="fadm" style="display:none"><a href="#admin">ניהול האתר</a> · <a href="#login">כניסת כותבים</a> <span id="auSt" class="hint"></span></span></div></footer>
 <script>
-var SITE_VER='20261217195608';var app=document.getElementById('app'),arts=[],cur='הכול';
+var SITE_VER='20261217222531';var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
@@ -630,14 +630,21 @@ function presence(a,p,temp){if(!temp){PBASE=a;PBP=p||'';visPage(a,p)}PACT=a;PPAG
 var VIS={t0:Date.now(),pg:[],q:[]};try{var vv=JSON.parse(sessionStorage.getItem('vis')||'null');if(vv&&vv.t0)VIS=vv}catch(e){}
 /* הביקורים של בעל האתר מסומנים, גם במצב "כמו גולש" */
 function vName(){try{if(ls('gh_token'))ls('own_dev','1')}catch(e){}return (ls('gh_token')||ls('own_dev')==='1')?'👤 בעל האתר':String(ls('c_name')||'').slice(0,40)}
-function hmNow(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function hmNow(){var d=new Date();try{var t=d.toLocaleTimeString('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false});if(/^\d\d:\d\d$/.test(t))return t}catch(e){}return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function visSave(){try{sessionStorage.setItem('vis',JSON.stringify(VIS))}catch(e){}}
 function visPage(a,p){var lbl=(String(a||'')+(p?': '+p:'')).slice(0,110),last=VIS.pg[VIS.pg.length-1]||'';if(last.slice(6)===lbl)return;VIS.pg.push(hmNow()+' '+lbl);if(VIS.pg.length>40)VIS.pg=VIS.pg.slice(-40);visSave()}
+function visAct(lbl){lbl=String(lbl||'').replace(/\s+/g,' ').trim().slice(0,110);if(!lbl)return;var last=VIS.pg[VIS.pg.length-1]||'';if(last.slice(6)===lbl)return;VIS.pg.push(hmNow()+' '+lbl);if(VIS.pg.length>39)VIS.pg=VIS.pg.slice(-39);visSave();pushP(true)}
+/* רישום פעולות: לחיצות, הורדות, קישורים וקריאת מאמר */
+document.addEventListener('click',function(e){try{var el=e.target&&e.target.closest&&e.target.closest('button,a,summary,select');if(!el||el.id==='aigo'||el.closest('#abar,#lvpop,#hsx,.vtag'))return;
+ var tx=String(el.getAttribute('aria-label')||el.textContent||el.getAttribute('title')||'').replace(/\s+/g,' ').trim().slice(0,60);if(!tx||tx.length<2)return;
+ if(el.tagName==='A'){var h=el.getAttribute('href')||'';if(el.hasAttribute('download')||/\.pdf($|\?)/i.test(h))visAct('⬇️ הוריד/פתח קובץ: '+tx);else if(/^https?:/i.test(h)&&h.indexOf(location.host)<0)visAct('🔗 יצא לקישור: '+tx);else if(/wa\.me|whatsapp/i.test(h)||/וואטסאפ/.test(tx))visAct('📤 שיתוף בוואטסאפ');return}
+ visAct('👆 לחץ: '+tx)}catch(err){}},true);
+var VRD={};window.addEventListener('scroll',function(){var h=location.hash||'';if(!/^#a-/.test(h))return;var de=document.documentElement,pc=(window.scrollY+window.innerHeight)/Math.max(1,de.scrollHeight);var k=VRD[h]||0;if(pc>=0.93&&k<2){VRD[h]=2;visAct('📖 קרא עד סוף המאמר')}else if(pc>=0.5&&k<1){VRD[h]=1;visAct('📖 קרא חצי מהמאמר')}},{passive:true});
 var VQT=null;function visSearch(v){v=String(v||'').trim().slice(0,60);if(v.length<2)return;clearTimeout(VQT);VQT=setTimeout(function(){var l=VIS.q[VIS.q.length-1]||'',lv=l.slice(6);
  if(lv&&(v.indexOf(lv)===0||lv.indexOf(v)===0))VIS.q[VIS.q.length-1]=hmNow()+' '+v;else VIS.q.push(hmNow()+' '+v);if(VIS.q.length>25)VIS.q=VIS.q.slice(-25);visSave();pushP(true)},1800)}
 function pushP(now){if(!db||ls('gh_token')||ls('own_dev')==='1'||document.hidden)return;var t=Date.now();if(!now&&t-PLAST<30000)return;if(now&&t-PLAST<4000){clearTimeout(PT);PT=setTimeout(function(){pushP(true)},4000);return}PLAST=t;
  setV(db.collection('presence').doc(SID),{a:String(PACT).slice(0,40),p:String(PPAGE).slice(0,120),n:vName(),dv:VDEV,src:VSRC,vc:VCNT,ts:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){});
- setV(db.collection('visits').doc(SID),{t0:Math.round(VIS.t0),t1:firebase.firestore.FieldValue.serverTimestamp(),n:vName(),dv:VDEV,src:String(VSRC).slice(0,60),vc:VCNT,pg:VIS.pg.slice(-40),q:VIS.q.slice(-25)}).catch(function(){})}
+ setV(db.collection('visits').doc(SID),{t0:Math.round(VIS.t0),t1:firebase.firestore.FieldValue.serverTimestamp(),n:vName(),dv:VDEV,src:String(VSRC).slice(0,60),vc:VCNT,pg:VIS.pg.slice(-39),q:VIS.q.slice(-24)}).catch(function(){})}
 setInterval(function(){pushP(false)},40000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)pushP(true)});
 /* פרטים לא מזהים על הביקור: מכשיר, מקור הגעה ומספר ביקור (נשמר רק בדפדפן של הגולש) */
@@ -680,8 +687,10 @@ function drawLive(){var l=liveNow(),el=document.getElementById('lvx');if(!el)dra
  if(!el)return;
  drawLivePop(l);el.innerHTML=l.length?l.map(function(x){var sec=Math.max(0,Math.round((Date.now()-x.ts.toMillis())/1000));return '<div class="ni">🟢 '+(x.n?'<b>'+esc(x.n)+'</b>':'<span class="hint">אורח</span>')+vTag(x.vid)+' · '+'<b>'+esc(x.a)+'</b>'+(x.p?': '+esc(x.p):'')+'<div class="hint" style="font-size:13px">'+(x.dv?esc(x.dv):'')+(x.src?' · הגיע מ'+esc(x.src):'')+(x.vc?' · '+(x.vc>1?'ביקור מספר '+x.vc:'ביקור ראשון'):'')+' · לפני '+(sec<60?sec+' שניות':Math.round(sec/60)+' דקות')+'</div></div>'}).join(''):'<p class="hint" style="margin:0">אין כרגע מבקרים באתר.</p>'}
 /* חלונית "מי באתר": נפתחת בלחיצה על הנורה בשורת הניהול, עם כל הפרטים מיד */
-function liveRow(x){var sec=Math.max(0,Math.round((Date.now()-x.ts.toMillis())/1000));return '<div class="lvr"><div><b>'+(x.n?esc(x.n):'אורח')+'</b>'+vTag(x.vid)+' · '+esc(x.a||'')+(x.p?': '+esc(x.p):'')+'</div><div class="lvm">'+(x.dv?esc(x.dv):'')+(x.src?' · הגיע מ'+esc(x.src):'')+(x.vc?' · '+(x.vc>1?'ביקור מספר '+x.vc:'ביקור ראשון'):'')+' · '+esc(dShort(x.ts.toDate()))+' '+esc(hmOf(x.ts.toDate()))+' · פעיל לפני '+(sec<60?sec+' שניות':Math.round(sec/60)+' דקות')+'</div></div>'}
-function drawLivePop(l){var p=document.getElementById('lvpop');if(!p)return;l=l||liveNow();p.innerHTML='<div class="lvh"><b>🟢 מי באתר עכשיו'+(l.length?' ('+l.length+')':'')+'</b><button type="button" id="lvx2" aria-label="סגירה">✕</button></div>'+(l.length?l.map(liveRow).join(''):'<div class="lvm" style="padding:8px 0">אין כרגע מבקרים באתר (חוץ ממך).</div>');var c=document.getElementById('lvx2');if(c)c.onclick=function(){p.remove()}}
+var LVA={},LVAT={};function lvActs(sid){var c=LVA[sid];if(!c||!c.length)return '';return '<div class="lvm" style="margin-top:3px;line-height:1.6">'+c.slice(-6).map(function(p){p=String(p);return '<span style="display:inline-block;background:#F1F5F9;border-radius:8px;padding:0 6px;margin:2px">'+'<i>'+esc(p.slice(0,5))+'</i> '+esc(p.slice(6))+'</span>'}).join('')+'</div>'}
+function lvFetch(l){if(!db)return;l.forEach(function(x){var t=Date.now();if(LVAT[x.id]&&t-LVAT[x.id]<15000)return;LVAT[x.id]=t;db.collection('visits').doc(x.id).get().then(function(d){if(!d.exists)return;var v=d.data();var old=JSON.stringify(LVA[x.id]||[]);LVA[x.id]=(v.pg||[]).concat((v.q||[]).map(function(q){return String(q).slice(0,6)+'🔍 חיפש: '+String(q).slice(6)})).sort();if(JSON.stringify(LVA[x.id])!==old){drawLivePop();var el=document.getElementById('lvx');if(el)drawLive()}}).catch(function(){})})}
+function liveRow(x){var sec=Math.max(0,Math.round((Date.now()-x.ts.toMillis())/1000));return '<div class="lvr"><div><b>'+(x.n?esc(x.n):'אורח')+'</b>'+vTag(x.vid)+' · '+esc(x.a||'')+(x.p?': '+esc(x.p):'')+'</div><div class="lvm">'+(x.dv?esc(x.dv):'')+(x.src?' · הגיע מ'+esc(x.src):'')+(x.vc?' · '+(x.vc>1?'ביקור מספר '+x.vc:'ביקור ראשון'):'')+' · '+esc(dShort(x.ts.toDate()))+' '+esc(hmOf(x.ts.toDate()))+' · פעיל לפני '+(sec<60?sec+' שניות':Math.round(sec/60)+' דקות')+'</div>'+lvActs(x.id)+'</div>'}
+function drawLivePop(l){var p=document.getElementById('lvpop');if(!p)return;l=l||liveNow();lvFetch(l);p.innerHTML='<div class="lvh"><b>🟢 מי באתר עכשיו'+(l.length?' ('+l.length+')':'')+'</b><button type="button" id="lvx2" aria-label="סגירה">✕</button></div>'+(l.length?l.map(liveRow).join(''):'<div class="lvm" style="padding:8px 0">אין כרגע מבקרים באתר (חוץ ממך).</div>');var c=document.getElementById('lvx2');if(c)c.onclick=function(){p.remove()}}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#abar a[href="#admin-live"]');if(!a)return;e.preventDefault();e.stopPropagation();var p=document.getElementById('lvpop');if(p){p.remove();return}p=document.createElement('div');p.id='lvpop';var r=a.getBoundingClientRect();p.style.top=Math.round(r.bottom+6)+'px';p.style.right=Math.max(8,Math.round(window.innerWidth-r.right))+'px';document.body.appendChild(p);drawLivePop()},true);
 /* סימון לבעל האתר: שאלות ותגובות חדשות מאז הביקור הקודם (רק בדפדפן שמחובר לניהול) */
 var NEWS={n:0,q:[],c:[]};
@@ -1033,7 +1042,7 @@ function postComment(aid,parent,name,rd,m,b,done){var text=rd.text;
  if(text.length>5000){m.textContent='התגובה ארוכה מדי (עד 5000 תווים).';return}
  if(Date.now()-(+ls('c_last')||0)<30000){m.textContent='אפשר לשלוח תגובה אחת כל חצי דקה.';return}
  b.disabled=true;var o={article:aid,name:name,text:text||'(תמונה)',ts:firebase.firestore.FieldValue.serverTimestamp()};if(parent)o.parent=parent;if(rd.html&&rd.html.length<=40000)o.html=rd.html;if(rd.imgs.length)o.imgs=rd.imgs;
- addV('comments',o).then(function(ref){notifyPost({action:'newComment',id:ref.id});if(ls('gh_token')){var k=String(aid);setTimeout(function(){if(/^q_/.test(k))seoQuick('q',k.slice(2));else if(/^c_/.test(k))seoQuick('c',k.slice(2));else seoQuick('a',k)},1500)}ls('c_name',name);ls('c_last',String(Date.now()));m.textContent='נשלח.';b.disabled=false;done()}).catch(function(e){m.textContent='השליחה נכשלה'+(e&&e.code?' ('+e.code+')':'')+', נסה שוב.';b.disabled=false})}
+ addV('comments',o).then(function(ref){visAct(parent?'💬 השיב לתגובה':'💬 כתב תגובה');notifyPost({action:'newComment',id:ref.id});if(ls('gh_token')){var k=String(aid);setTimeout(function(){if(/^q_/.test(k))seoQuick('q',k.slice(2));else if(/^c_/.test(k))seoQuick('c',k.slice(2));else seoQuick('a',k)},1500)}ls('c_name',name);ls('c_last',String(Date.now()));m.textContent='נשלח.';b.disabled=false;done()}).catch(function(e){m.textContent='השליחה נכשלה'+(e&&e.code?' ('+e.code+')':'')+', נסה שוב.';b.disabled=false})}
 function wireComments(id){var n=document.getElementById('cn');n.value=ls('c_name')||'';showComments(id);wireRich(app);
  var fg=document.getElementById('fgo');if(fg){var fe=document.getElementById('fem');fe.value=ls('c_mail')||'';fg.onclick=async function(){var em=fe.value.trim(),fm=document.getElementById('fmsg');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){fm.textContent='כתובת המייל לא תקינה.';return}
@@ -1081,10 +1090,13 @@ async function aiModel(edit){if(edit?AIE:AIM)return edit?AIE:AIM;
  if(edit)return AIE=X.getGenerativeModel(ai,{model:S.aiModel||'gemini-3.5-flash-lite',systemInstruction:'אתה עורך לשוני בעברית, עבור הרב דביר גדסי. תפקידך רק ללטש נוסח: פיסוק, כתיב ותיקון טעויות ברורות של זיהוי דיבור. אסור לך להוסיף תוכן, דעות, מקורות או הסברים משלך.'});
  AIM=X.getGenerativeModel(ai,{model:S.aiModel||'gemini-3.5-flash-lite',systemInstruction:SYS});return AIM}
 /* תשובה משוערת מהמאמרים, לשואלים, עד שהרב משיב */
-async function aiAnswerInto(el,qtext,btn){if(!el)return;var g=aiGate();if(g){el.innerHTML='<div class="aib"><p>'+esc(g)+'</p></div>';return}
+async function aiAnswerInto(el,qtext,btn,qid){if(!el)return;var g=aiGate();if(g){el.innerHTML='<div class="aib"><p>'+esc(g)+'</p></div>';return}
  if(btn)btn.disabled=true;el.innerHTML='<div class="aib"><p>🤖 מחפש תשובה במאמרים של הרב...</p></div>';
- try{var m=await aiModel(),ctx=await aiCtx(qtext),r=await m.generateContent(ctx+'\n\n---\nאדם שאל את הרב את השאלה הבאה, והרב עדיין לא השיב. ענה לו בקצרה רק על סמך המאמרים ותשובות הרב שלמעלה, והפנה למאמרים הרלוונטיים. אם אין בהם תשובה, אמור זאת בפשטות.\nהשאלה: '+qtext);
-  el.innerHTML='<div class="aib"><p><b>🤖 תשובה ממוחשבת לפי המאמרים באתר</b><br><span class="hint">זו אינה תשובת הרב. היא עלולה לטעות. תשובת הרב תופיע כאן כשתתקבל.</span></p>'+aiHtml(r.response.text())+'</div>'}
+ try{var m=await aiModel(),ctx=await aiCtx(qtext),r=await m.generateContent(ctx+'\n\n---\nאדם שאל את הרב את השאלה הבאה, והרב עדיין לא השיב. ענה לו בקצרה רק על סמך המאמרים ותשובות הרב שלמעלה, והפנה למאמרים הרלוונטיים. ענה רק אם המאמרים או התשובות עונים על השאלה במפורש ובוודאות. אם אין בהם תשובה מדויקת וברורה לשאלה הזו בדיוק, כתוב רק את המילים: אין_תשובה_ודאית\nהשאלה: '+qtext);
+  var tx=r.response.text(),none=/אין_תשובה_ודאית/.test(tx),html;
+  if(none)html='<div class="aib"><p>🤖 לא נמצאה במאמרים באתר תשובה מדויקת לשאלה הזו. הרב יענה בהקדם, והתשובה תופיע כאן.</p></div>';
+  else html='<div class="aib"><p><b>🤖 '+(qid?'תשובה עד שהרב עונה':'תשובה ממוחשבת לפי המאמרים באתר')+'</b><br><span class="hint">'+(qid?'זו תשובה ממוחשבת לפי מאמרי הרב, עד שהרב עונה. היא אינה תשובת הרב ועלולה לטעות. תשובת הרב תופיע כאן כשתתקבל.':'זו אינה תשובת הרב. היא עלולה לטעות. תשובת הרב תופיע כאן כשתתקבל.')+'</span></p>'+aiHtml(tx)+'</div>';
+  el.innerHTML=html;if(qid)ls('qai_'+qid,html)}
  catch(e){console.error(e);el.innerHTML='<div class="aib"><p>'+esc(aiErr(e))+'</p></div>'}
  if(btn)btn.disabled=false}
 /* התראות במייל (Google Apps Script של הרב) */
@@ -1150,6 +1162,7 @@ function aiPage(){
  t.onkeydown=function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))b.click()};
  b.onclick=async function(){var q=t.value.trim(),m=document.getElementById('aim');if(!q){m.textContent='כתבו שאלה.';return}
   var g=aiGate();if(g){m.textContent=g;return}
+  visAct('🤖 שאל את הבינה המלאכותית: '+q);presence('שאל את הבינה המלאכותית',q.slice(0,110),true);clearTimeout(PTYPE);PTYPE=setTimeout(function(){presence(PBASE,PBP)},60000);
   b.disabled=true;m.textContent='🤖 חושב...';
   try{var md=await aiModel(),ctx=await aiCtx(q+' '+AIH.slice(-2).map(function(x){return x.q}).join(' '));
    var hist=AIH.slice(-3).map(function(x){return 'שאלה קודמת: '+x.q+'\nתשובה קודמת: '+x.a}).join('\n\n');
@@ -1176,7 +1189,7 @@ function qaList(){
   if(text.length>10000){m.textContent='השאלה ארוכה מדי (עד 10,000 תווים).';return}
   if(Date.now()-(+ls('c_last')||0)<30000){m.textContent='אפשר לשלוח פעם בחצי דקה.';return}
   var em=((document.getElementById('qe')||{}).value||'').trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='כתובת המייל לא תקינה.';return}
-  b.disabled=true;addV('questions',(function(){var qo={name:name,title:title,text:text||'(תמונה)',ts:firebase.firestore.FieldValue.serverTimestamp()};if(rd.html&&rd.html.length<=60000)qo.html=rd.html;if(rd.imgs.length)qo.imgs=rd.imgs;return qo})()).then(async function(d){ls('c_name',name);ls('c_last',String(Date.now()));QS=null;if(em){ls('c_mail',em);await notifyPost({action:'register',qid:d.id,email:em,title:title,name:name})}location.hash='q-'+d.id})
+  b.disabled=true;addV('questions',(function(){var qo={name:name,title:title,text:text||'(תמונה)',ts:firebase.firestore.FieldValue.serverTimestamp()};if(rd.html&&rd.html.length<=60000)qo.html=rd.html;if(rd.imgs.length)qo.imgs=rd.imgs;return qo})()).then(async function(d){ls('c_name',name);ls('c_last',String(Date.now()));QS=null;visAct('✍️ שלח שאלה לרב: '+title);ls('myq_'+d.id,'1');if(em){ls('c_mail',em);await notifyPost({action:'register',qid:d.id,email:em,title:title,name:name})}location.hash='q-'+d.id})
   .catch(function(e){m.textContent='השליחה נכשלה'+(e&&e.code?' ('+e.code+')':'')+', נסו שוב.';b.disabled=false})};
  document.getElementById('qf').oninput=drawQL;wireRich(app);
  var qe=document.getElementById('qe');if(qe)qe.value=ls('c_mail')||'';
@@ -1194,7 +1207,8 @@ function qaOne(id){app.innerHTML='<section class="art"><a class="back" href="#qa
   if(q.to)return qaCorner(el,id,q);
   el.innerHTML='<div class="tag">שאלה מאת '+esc(q.name)+(q.ts?' · '+esc(both(q.ts.toDate())):'')+'</div><h1>'+esc(q.title)+'</h1>'+showBody(q,id)+
    (an?'<div class="ans"><h3>תשובת הרב דביר גדסי</h3>'+(an.ts?'<div class="tag">'+esc(both(new Date(an.ts)))+'</div>':'')+paras(an.text).replace(/<p>/g,'<p style="font:19px/1.9 var(--serif);margin:8px 0">')+'</div>':'<div class="ans"><p class="hint" style="margin:0">הרב עדיין לא השיב לשאלה זו. התשובה תופיע כאן.</p>'+(S.aiOn?'<button class="btn alt" id="qaib" style="margin-top:12px">🤖 מה עונה הבינה המלאכותית לפי המאמרים של הרב?</button><div id="qaio"></div>':'')+'</div>')+commentsBox();
-  wireComments('q_'+id);var qb=document.getElementById('qaib');if(qb)qb.onclick=function(){aiAnswerInto(document.getElementById('qaio'),q.title+' – '+q.text,qb)}}).catch(function(e){var el=document.getElementById('qone');if(el)el.textContent='לא ניתן לטעון את השאלה'+(e&&e.code?' ('+e.code+')':'')+'.'})}
+  wireComments('q_'+id);var qb=document.getElementById('qaib');if(qb)qb.onclick=function(){aiAnswerInto(document.getElementById('qaio'),q.title+' – '+q.text,qb)};
+   if(!an&&qb&&ls('myq_'+id)==='1'){var qo2=document.getElementById('qaio'),cached=ls('qai_'+id);qb.style.display='none';if(cached)qo2.innerHTML=cached;else aiAnswerInto(qo2,q.title+' – '+q.text,null,id)}}).catch(function(e){var el=document.getElementById('qone');if(el)el.textContent='לא ניתן לטעון את השאלה'+(e&&e.code?' ('+e.code+')':'')+'.'})}
 /* טיוטת תשובה של הבינה המלאכותית בשביל הרב: הוא קורא, מבקש שינויים ומאשר */
 async function aiDraft(q,ta,instr,btn,info,row,done){if(!q||!ta)return;btn.disabled=true;info.textContent=instr?'✏️ מעדכן את הטיוטה לפי ההערה...':'🤖 כותב טיוטה לפי המאמרים שלך...';
  try{var m=await aiModel(),ctx=await aiCtx(q.title+' '+q.text+' '+(instr||'')),prev=ta.value.trim();
