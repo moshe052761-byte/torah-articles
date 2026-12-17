@@ -333,7 +333,7 @@ footer a{color:#FFF3CF!important}
 <main class="wrap" id="app"></main>
 <footer><div class="wrap"><div class="shsite">📤 <b>לשתף את האתר:</b> <a class="shu" href="./">🔗 מאמרי תורה ודעת</a> <button type="button" class="chip" data-shs="copy">📋 העתקת הקישור</button> <a class="chip" data-shs="wa" href="#" >וואטסאפ</a> <a class="chip" data-shs="mail" href="#">מייל</a></div><div id="subAll"></div><div class="d2copy" id="d2copy"></div><span id="fadm" style="display:none"><a href="#admin">ניהול האתר</a> · <a href="#login">כניסת כותבים</a> <span id="auSt" class="hint"></span></span></div></footer>
 <script>
-var SITE_VER='20261216231019';var app=document.getElementById('app'),arts=[],cur='הכול';
+var SITE_VER='20261217070644';var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
@@ -634,7 +634,7 @@ function visSave(){try{sessionStorage.setItem('vis',JSON.stringify(VIS))}catch(e
 function visPage(a,p){var lbl=(String(a||'')+(p?': '+p:'')).slice(0,110),last=VIS.pg[VIS.pg.length-1]||'';if(last.slice(6)===lbl)return;VIS.pg.push(hmNow()+' '+lbl);if(VIS.pg.length>40)VIS.pg=VIS.pg.slice(-40);visSave()}
 var VQT=null;function visSearch(v){v=String(v||'').trim().slice(0,60);if(v.length<2)return;clearTimeout(VQT);VQT=setTimeout(function(){var l=VIS.q[VIS.q.length-1]||'',lv=l.slice(6);
  if(lv&&(v.indexOf(lv)===0||lv.indexOf(v)===0))VIS.q[VIS.q.length-1]=hmNow()+' '+v;else VIS.q.push(hmNow()+' '+v);if(VIS.q.length>25)VIS.q=VIS.q.slice(-25);visSave();pushP(true)},1800)}
-function pushP(now){if(!db||ls('gh_token')||document.hidden)return;var t=Date.now();if(!now&&t-PLAST<30000)return;if(now&&t-PLAST<4000){clearTimeout(PT);PT=setTimeout(function(){pushP(true)},4000);return}PLAST=t;
+function pushP(now){if(!db||ls('gh_token')||ls('own_dev')==='1'||document.hidden)return;var t=Date.now();if(!now&&t-PLAST<30000)return;if(now&&t-PLAST<4000){clearTimeout(PT);PT=setTimeout(function(){pushP(true)},4000);return}PLAST=t;
  db.collection('presence').doc(SID).set({a:String(PACT).slice(0,40),p:String(PPAGE).slice(0,120),n:vName(),dv:VDEV,src:VSRC,vc:VCNT,ts:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){});
  db.collection('visits').doc(SID).set({t0:Math.round(VIS.t0),t1:firebase.firestore.FieldValue.serverTimestamp(),n:vName(),dv:VDEV,src:String(VSRC).slice(0,60),vc:VCNT,pg:VIS.pg.slice(-40),q:VIS.q.slice(-25)}).catch(function(){})}
 setInterval(function(){pushP(false)},40000);
