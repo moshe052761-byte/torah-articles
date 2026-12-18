@@ -333,7 +333,7 @@ footer a{color:#FFF3CF!important}
 <main class="wrap" id="app"></main>
 <footer><div class="wrap"><div class="shsite">📤 <b>לשתף את האתר:</b> <a class="shu" href="./">🔗 מאמרי תורה ודעת</a> <button type="button" class="chip" data-shs="copy">📋 העתקת הקישור</button> <a class="chip" data-shs="wa" href="#" >וואטסאפ</a> <a class="chip" data-shs="mail" href="#">מייל</a></div><div id="subAll"></div><div class="d2copy" id="d2copy"></div><span id="fadm" style="display:none"><a href="#admin">ניהול האתר</a> · <a href="#login">כניסת כותבים</a> <span id="auSt" class="hint"></span></span></div></footer>
 <script>
-var SITE_VER='20261218091500';var app=document.getElementById('app'),arts=[],cur='הכול';
+var SITE_VER='20261218093000';var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
@@ -1103,7 +1103,7 @@ async function aiModel(edit){if(edit?AIE:AIM)return edit?AIE:AIM;
  var A=await import(FBV+'firebase-app.js'),X=await import(FBV+'firebase-ai.js');
  var fa=A.getApps().filter(function(a){return a.name==='ai'})[0]||A.initializeApp(FBC,'ai');
  if(S.rcKey){var C=await import(FBV+'firebase-app-check.js');try{C.initializeAppCheck(fa,{provider:new C.ReCaptchaEnterpriseProvider(S.rcKey),isTokenAutoRefreshEnabled:true})}catch(e){}}
- var ai=X.getAI(fa,{backend:new X.GoogleAIBackend()});window._AIX=X;window._AIA=ai;
+ var ai=X.getAI(fa,{backend:S.aiBackend==='dev'?new X.GoogleAIBackend():new X.AgentPlatformBackend(S.aiLoc||'global')});window._AIX=X;window._AIA=ai;
  if(edit)return AIE=aiGM({model:S.aiModel||'gemini-3.5-flash-lite',systemInstruction:'אתה עורך לשוני בעברית, עבור הרב דביר גדסי. תפקידך רק ללטש נוסח: פיסוק, כתיב ותיקון טעויות ברורות של זיהוי דיבור. אסור לך להוסיף תוכן, דעות, מקורות או הסברים משלך.'});
  AIM=aiGM({model:aiOver()?(S.aiModel||'gemini-3.5-flash-lite'):(S.aiQaModel||'gemini-4-hydrogen'),systemInstruction:SYS},S.aiModel||'gemini-3.5-flash-lite',45000);return AIM}
 /* מודל חזק לנושא ולתקציר (בעל האתר בלבד), עם גיבוי למודל הרגיל */
@@ -1142,11 +1142,12 @@ async function aiEdit(ta,q,btn,info,undo){var t=ta.value.trim();if(!t){info.text
 function aiGate(){if(aiOver()&&!ls('gh_token'))return 'הבינה המלאכותית באתר הגיעה למכסה החודשית. אפשר לחפש במאמרים או לשאול את הרב ישירות.';var t=+ls('ai_t')||0;if(Date.now()-t<8000)return 'רגע, אפשר לשאול שוב בעוד כמה שניות.';
  var d=new Date().toDateString(),c={};try{c=JSON.parse(ls('ai_c')||'{}')}catch(e){}if(c.d!==d)c={d:d,n:0};
  if(c.n>=40)return 'הגעתם למספר השאלות היומי. אפשר לחזור מחר.';c.n++;ls('ai_c',JSON.stringify(c));ls('ai_t',String(Date.now()));return ''}
-async function aiCtx(q){await ensureTexts();
+async function aiPick(q){try{await aiModel();var cat=arts.map(function(a){return '[['+a.id+']] '+a.title+' | '+(a.topic||'')+(a.sub?' / '+a.sub:'')+' | '+(a.summary||'')}).join('\n');var m=aiGM({model:aiOver()?(S.aiModel||'gemini-3.5-flash-lite'):(S.aiPickModel||S.aiQaModel||'gemini-4-hydrogen')});var r=await Promise.race([m.generateContent('לפניך רשימת המאמרים באתר: מזהה, כותרת, נושא ותקציר. השאלה של הגולש: '+q+'\nבחר עד 4 מאמרים שעוסקים בשאלה או שיכולים לעזור לענות עליה, גם אם הקשר עקיף. החזר רק מערך JSON של מזהים, למשל ["id1","id2"], בלי שום טקסט נוסף. אם אין אף מאמר קשור, החזר [].\n\n'+cat),new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'))},25000)})]);var t=r.response.text(),mm=t.match(/\[[\s\S]*?\]/);if(!mm)return null;var ids=JSON.parse(mm[0]);if(!Array.isArray(ids))return null;return ids.map(String).filter(function(id){return arts.some(function(a){return String(a.id)===id})}).slice(0,4)}catch(e){return null}}
+async function aiCtx(q){await ensureTexts();var PK=await aiPick(q);window._AIPK=PK;
  var ws=nrm(q).split(' ').filter(function(w){return w.length>1}),budget=1200000;
  var ranked=arts.slice().sort(function(x,y){return String(x.id)<String(y.id)?-1:String(x.id)>String(y.id)?1:0}).map(function(a){return{a:a,s:0}});
  var out=[];ranked.forEach(function(r){var a=r.a,t=atext(a),head='### מאמר [[a:'+a.id+']]\nכותרת: '+a.title+'\nנושא: '+(a.topic||'')+'\nתקציר: '+(a.summary||'')+'\n';
-  if(t.length<budget){budget-=t.length;out.push(head+'טקסט המאמר:\n'+t)}else out.push(head+'(הטקסט המלא לא צורף)')});
+  if((!PK||PK.indexOf(String(a.id))>=0)&&t.length<budget){budget-=t.length;out.push(head+'טקסט המאמר:\n'+t)}else out.push(head+'(הטקסט המלא לא צורף)')});
  answers.forEach(function(x){var s='### שאלה ותשובת הרב [[q:'+x.q+']]\nשאלה: '+(x.title||'')+' – '+(x.question||'')+'\nתשובת הרב: '+x.text;if(s.length<budget){budget-=s.length;out.push(s)}});
  return out.join('\n\n')}
 function aiErr(e){var m=String(e&&e.message||e||'');
