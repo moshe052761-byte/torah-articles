@@ -333,7 +333,7 @@ footer a{color:#FFF3CF!important}
 <main class="wrap" id="app"></main>
 <footer><div class="wrap"><div class="shsite">📤 <b>לשתף את האתר:</b> <a class="shu" href="./">🔗 מאמרי תורה ודעת</a> <button type="button" class="chip" data-shs="copy">📋 העתקת הקישור</button> <a class="chip" data-shs="wa" href="#" >וואטסאפ</a> <a class="chip" data-shs="mail" href="#">מייל</a></div><div id="subAll"></div><div class="d2copy" id="d2copy"></div><span id="fadm" style="display:none"><a href="#admin">ניהול האתר</a> · <a href="#login">כניסת כותבים</a> <span id="auSt" class="hint"></span></span></div></footer>
 <script>
-var SITE_VER='20261218095000';var app=document.getElementById('app'),arts=[],cur='הכול';
+var SITE_VER='20261218101000';var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
@@ -366,7 +366,7 @@ async function load(){try{var r=await fetch('articles.json?'+Date.now());arts=r.
  try{var c=await fetch('config.json?'+Date.now());if(c.ok){var j=await c.json();cfg.showViews=!!j.showViews;cfg.vs=j.vs||{};cfg.hidden=j.hidden||[];cfg.okImg=j.okImg||[]}}catch(e){}
  if(Object.keys(cfg.vs||{}).length||ls('gh_token'))await loadStats();
  if(!ls('gh_token'))bump('site');
- await loadCorners();drawBar();route();checkNew();if(ls('gh_token')){qaLoad().then(function(){drawABar(decodeURIComponent(location.hash.slice(1)))}).catch(function(){});setInterval(function(){qaLoad(true).then(function(){drawABar(decodeURIComponent(location.hash.slice(1)))}).catch(function(){})},120000)}}
+ await loadCorners();drawBar();route();checkNew();mailAnsLoad();vmsgCheck();if(ls('gh_token')){qaLoad().then(function(){drawABar(decodeURIComponent(location.hash.slice(1)))}).catch(function(){});setInterval(function(){qaLoad(true).then(function(){drawABar(decodeURIComponent(location.hash.slice(1)))}).catch(function(){})},120000)}}
 document.addEventListener('click',function(e){if(!e.target.closest||e.target.closest('.vgrp'))return;var g=document.querySelector('#abar .vgrp.open');if(g)g.classList.remove('open')});document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='su'){t.style.height='auto';t.style.height=Math.max(110,t.scrollHeight+4)+'px'}});var ALLARTS=null,CSUB='',SIDEX='',SUBX='';function isHid(a){return !!(S.hideAll||(S.hideT||[]).indexOf(a.topic||'שונות')>=0)}
 function applyHide(){try{document.body.classList.toggle('nwa',(S.hideT||[]).indexOf('על עמך יערימו סוד')>=0||!!S.hideAll)}catch(e){}if(!ALLARTS)return;arts=isAdm()?ALLARTS:ALLARTS.filter(function(a){return !isHid(a)})}
 function freshHide(){if(!ls('gh_token'))return;try{ensTK();rj('settings.json',{}).then(function(o){var d=o.data||{},nt=Array.isArray(d.hideTopics)?d.hideTopics:[],na=!!d.hideAll;
@@ -1209,7 +1209,32 @@ function aiPage(){
   b.disabled=false}}
 function drawAIH(){var el=document.getElementById('aih');if(!el)return;
  el.innerHTML=AIH.map(function(x){return '<div class="aiq">❓ '+esc(x.q)+'</div><div class="aib">'+aiHtml(x.a)+'</div>'}).join('');
+ if(micOk())el.querySelectorAll('.aib').forEach(function(b,i){if(AIH[i])ownPub(b,AIH[i].q)});
  if(AIH.length){var l=el.lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'})}}
+/* חלק ב': תשובות שהרב שלח במייל (Apps Script כותב ל-mailAns), והודעה למבקר על דיווח */
+function mailAnsLoad(){if(!db)return;db.collection('mailAns').get().then(function(s){var ch=false;s.forEach(function(d){var x=d.data();if(!x.text)return;var ts=x.ts&&x.ts.toDate?x.ts.toDate().toISOString():'';var cur=answers.find(function(a){return a.q===d.id});if(cur&&cur.ts&&ts&&cur.ts>=ts)return;
+  answers=answers.filter(function(a){return a.q!==d.id});answers.unshift({q:d.id,title:x.title||'',question:x.question||'',name:x.name||'',text:x.text,ts:ts||new Date().toISOString(),mail:1});ch=true});
+ if(!ch)return;var h=decodeURIComponent(location.hash.slice(1)),ae=document.activeElement,typing=ae&&(/INPUT|TEXTAREA/.test(ae.tagName)||ae.isContentEditable);
+ if((h==='qa'||h.indexOf('q-')===0)&&!typing)route();if(isAdm())mailAnsSync()}).catch(function(){})}
+var MAS=0;async function mailAnsSync(){if(MAS||!isAdm())return;MAS=1;try{ensTK();var o=await rj('answers.json',[]);if(!Array.isArray(o.data))o.data=[];
+ var add=answers.filter(function(a){if(!a.mail)return false;var c=o.data.find(function(x){return x.q===a.q});return !c||!c.ts||c.ts<a.ts});if(!add.length)return;
+ add.forEach(function(a){o.data=o.data.filter(function(x){return x.q!==a.q});o.data.unshift({q:a.q,title:a.title,question:a.question,name:a.name,text:a.text,ts:a.ts})});
+ await wj('answers.json',o,'answers from email');for(var i=0;i<add.length;i++){try{await seoQuick('q',add[i].q)}catch(e){}}}catch(e){console.error(e)}finally{MAS=0}}
+function vmsgCheck(){if(!db||!VID||ls('gh_token'))return;db.collection('vmsg').doc(VID).get().then(function(d){if(!d.exists)return;var x=d.data(),ts=x.ts&&x.ts.toDate?x.ts.toDate().getTime():0;if(!x.text||ts<=(+ls('vmsg_seen')||0))return;
+ var b=document.createElement('div');b.setAttribute('dir','rtl');b.style.cssText='position:fixed;bottom:16px;right:16px;left:16px;max-width:520px;margin:0 auto;background:var(--s);color:var(--ink);border:1px solid var(--ac);border-radius:16px;padding:14px 18px;box-shadow:0 10px 34px rgba(22,34,59,.18);z-index:9999;font:16px/1.7 var(--sans);max-height:70vh;overflow:auto';
+ b.innerHTML='<b>💬 תשובה מבעל האתר על הדיווח ששלחת</b>'+paras(x.text)+'<button type="button" class="btn" style="margin:4px 0 0">תודה, סגירה</button>';
+ b.querySelector('button').onclick=function(){ls('vmsg_seen',String(ts));b.remove()};document.body.appendChild(b);visAct('💬 ראה תשובה לדיווח')}).catch(function(){})}
+/* בעל האתר: לפרסם שאלה ששאל בתור שאלה אנונימית */
+function ownPub(el,qtext){if(!micOk()||!el||!db)return;qtext=String(qtext||'').trim();if(qtext.length<5)return;
+ var w=document.createElement('div');w.style.cssText='margin:12px 0 0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--s)';
+ var tt=qtext.replace(/\s+/g,' ').split(/[?؟.!]/)[0].slice(0,90).trim();
+ w.innerHTML='<button type="button" class="btn alt" style="margin:0">📢 לפרסם את השאלה באתר, בשם "אנונימי"</button><div style="display:none"><label>כותרת השאלה</label><input maxlength="120"><p class="hint" style="margin:6px 0">השאלה תופיע ברשימת השאלות בשם "אנונימי". יגיע אליך מייל, ואפשר לענות בו ב"השב".</p><button type="button" class="btn" style="margin:0">פרסום</button> <span class="hint"></span></div>';
+ var b1=w.firstChild,f=w.lastChild,inp=f.querySelector('input'),b2=f.querySelector('.btn'),m=f.querySelector('span.hint');inp.value=tt;
+ b1.onclick=function(){b1.style.display='none';f.style.display='block';inp.focus()};
+ b2.onclick=function(){var ti=inp.value.trim();if(!ti){m.textContent='צריך כותרת.';return}b2.disabled=true;m.textContent='מפרסם...';
+  db.collection('questions').add({name:'אנונימי',title:ti,text:qtext.slice(0,10000),ts:firebase.firestore.FieldValue.serverTimestamp()}).then(function(d){QS=null;notifyPost({action:'newq',id:d.id});f.innerHTML='<p style="margin:0">✓ השאלה פורסמה בשם "אנונימי", ונשלח אליך מייל לתשובה. <a href="#q-'+esc(d.id)+'">לשאלה באתר</a></p>'})
+  .catch(function(e){m.textContent='הפרסום נכשל'+(e&&e.code?' ('+e.code+')':'')+'.';b2.disabled=false})};
+ el.appendChild(w)}
 /* שאלות לרב */
 var QS=null;
 function qaLoad(force){if(QS&&!force)return Promise.resolve(QS);if(!db)return Promise.resolve([]);
@@ -1226,11 +1251,11 @@ function qaList(){
   if(text.length>10000){m.textContent='השאלה ארוכה מדי (עד 10,000 תווים).';return}
   if(Date.now()-(+ls('c_last')||0)<30000){m.textContent='אפשר לשלוח פעם בחצי דקה.';return}
   var em=((document.getElementById('qe')||{}).value||'').trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='כתובת המייל לא תקינה.';return}
-  b.disabled=true;addV('questions',(function(){var qo={name:name,title:title,text:text||'(תמונה)',ts:firebase.firestore.FieldValue.serverTimestamp()};if(rd.html&&rd.html.length<=60000)qo.html=rd.html;if(rd.imgs.length)qo.imgs=rd.imgs;return qo})()).then(async function(d){ls('c_name',name);ls('c_last',String(Date.now()));QS=null;visAct('✍️ שלח שאלה לרב: '+title);ls('myq_'+d.id,'1');if(em){ls('c_mail',em);await notifyPost({action:'register',qid:d.id,email:em,title:title,name:name})}location.hash='q-'+d.id})
+  b.disabled=true;addV('questions',(function(){var qo={name:name,title:title,text:text||'(תמונה)',ts:firebase.firestore.FieldValue.serverTimestamp()};if(rd.html&&rd.html.length<=60000)qo.html=rd.html;if(rd.imgs.length)qo.imgs=rd.imgs;return qo})()).then(async function(d){ls('c_name',name);ls('c_last',String(Date.now()));QS=null;visAct('✍️ שלח שאלה לרב: '+title);ls('myq_'+d.id,'1');notifyPost({action:'newq',id:d.id});if(em){ls('c_mail',em);await notifyPost({action:'register',qid:d.id,email:em,title:title,name:name})}location.hash='q-'+d.id})
   .catch(function(e){m.textContent='השליחה נכשלה'+(e&&e.code?' ('+e.code+')':'')+', נסו שוב.';b.disabled=false})};
  document.getElementById('qf').oninput=drawQL;wireRich(app);
  var qe=document.getElementById('qe');if(qe)qe.value=ls('c_mail')||'';
- var qai=document.getElementById('qai');if(qai)qai.onclick=function(){var t=(v('qt')+' '+readRich('qx').text).trim();if(t.length<5){document.getElementById('qm').textContent='כתבו קודם את השאלה.';return}aiAnswerInto(document.getElementById('qaip'),t,qai)};
+ var qai=document.getElementById('qai');if(qai)qai.onclick=function(){var t=(v('qt')+' '+readRich('qx').text).trim();if(t.length<5){document.getElementById('qm').textContent='כתבו קודם את השאלה.';return}var qp=document.getElementById('qaip');aiAnswerInto(qp,t,qai).then(function(){ownPub(qp,readRich('qx').text||t)})};
  if(micOk())ownerAsk();
  qaLoad(true).then(drawQL).catch(function(e){var l=document.getElementById('ql');if(l)l.textContent='לא ניתן לטעון את השאלות'+(e&&e.code?' ('+e.code+')':'')+'.'})}
 function drawQL(){var l=document.getElementById('ql');if(!l||!QS)return;var f=nrm((document.getElementById('qf')||{}).value||'').trim();
