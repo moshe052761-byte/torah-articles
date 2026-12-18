@@ -333,7 +333,7 @@ footer a{color:#FFF3CF!important}
 <main class="wrap" id="app"></main>
 <footer><div class="wrap"><div class="shsite">📤 <b>לשתף את האתר:</b> <a class="shu" href="./">🔗 מאמרי תורה ודעת</a> <button type="button" class="chip" data-shs="copy">📋 העתקת הקישור</button> <a class="chip" data-shs="wa" href="#" >וואטסאפ</a> <a class="chip" data-shs="mail" href="#">מייל</a></div><div id="subAll"></div><div class="d2copy" id="d2copy"></div><span id="fadm" style="display:none"><a href="#admin">ניהול האתר</a> · <a href="#login">כניסת כותבים</a> <span id="auSt" class="hint"></span></span></div></footer>
 <script>
-var SITE_VER='20261218161500';var app=document.getElementById('app'),arts=[],cur='הכול';
+var SITE_VER='20261218162000';var app=document.getElementById('app'),arts=[],cur='הכול';
 var OWNER=location.hostname.slice(-9)==='github.io'?location.hostname.split('.')[0]:'',REPO=location.pathname.split('/')[1]||'';
 var TOPICS=['מועדים','פרשת שבוע','הלכה ומעשה','מידות'];
 var FBC={apiKey:"AIzaSyC7Tqw0VfToD5eVKpkC7sLwbG3DOWX4DBk",authDomain:"torah-articles.firebaseapp.com",projectId:"torah-articles",storageBucket:"torah-articles.firebasestorage.app",messagingSenderId:"582317685424",appId:"1:582317685424:web:8a5c5112e2e42baed1d975"};
@@ -622,7 +622,7 @@ function supportPage(){var bank=(S.donBank||'').trim(),bit=(S.donBit||'').trim()
  var os=document.getElementById('osv');if(os)os.onclick=async function(){var mm=document.getElementById('osm');os.disabled=true;mm.textContent='שומר...';try{ensTK();var o=await rj('settings.json',{});o.data=o.data||{};o.data.supList=v('osl').trim();o.data.prayList=v('opl').trim();await wj('settings.json',o,'support lists');S.supList=o.data.supList;S.prayList=o.data.prayList;mm.textContent='✓ נשמר. יופיע בעמוד תוך דקה-שתיים.'}catch(e){mm.textContent='השמירה נכשלה: '+e.message}os.disabled=false};
  app.querySelectorAll('[data-copy]').forEach(function(x){x.onclick=function(){try{navigator.clipboard.writeText(x.getAttribute('data-copy'));x.textContent='✓ הועתק'}catch(e){}}})}
 function drawNav(h){drawABar(h);var el=document.getElementById('nav');if(!el)return;
- var it=[['','מאמרים'],['qa','שאל שאלה'],];if(mystVis())it.push(['myst','🔍 '+mystName()]);if(isAdm())it.push(['gilgul','🔄 גלגול נשמות']);if(CORN.some(function(c){return c.active}))it.push(['corners','פינות הרבנים']);it.push(['support','🤝 תמיכה באתר']);it.push(['sug','💡 הצעות ודיווח']);if(isD2()||(links||[]).some(function(l){return /^https?:\/\//i.test(l.url||'')&&lkVis(l)}))it.push(['links','🔗 קישורים']);
+ var it=[['','מאמרים'],['qa','שאל שאלה'],];if(mystVis())it.push(['myst','🔍 '+mystName()]);if(isAdm()||ls('gh_token'))it.push(['gilgul','🔄 גלגול נשמות']);if(CORN.some(function(c){return c.active}))it.push(['corners','פינות הרבנים']);it.push(['support','🤝 תמיכה באתר']);it.push(['sug','💡 הצעות ודיווח']);if(isD2()||(links||[]).some(function(l){return /^https?:\/\//i.test(l.url||'')&&lkVis(l)}))it.push(['links','🔗 קישורים']);
  var cur=h==='myst'||h.indexOf('m-')===0?'myst':h==='qa'||h==='ai'||h.indexOf('q-')===0?'qa':h==='support'?'support':(h==='corners'||h.indexOf('c-')===0||h.indexOf('ca-')===0)?'corners':(h==='admin'?'x':h==='links'?'links':'');
  var hs=document.querySelector('header .hshare');el.innerHTML=it.map(function(x,i){return '<a href="#'+x[0]+'" class="nv'+i+(x[0]===cur?' on':'')+'">'+x[1]+'</a>'}).join('')+(S.notifyUrl?'<span class="hsub"><button type="button" class="hsubb">📬 עדכונים במייל</button><span class="hsubp"><b>📬 עדכונים במייל</b><label class="hsl">על מה לשלוח לכם עדכון?</label><select id="hsth"></select><input id="hsem" type="email" dir="ltr" placeholder="המייל שלכם" maxlength="120" autocomplete="email" aria-label="מייל לקבלת עדכונים"><button type="button" class="btn" id="hsgo">הרשמה</button><small id="hsmsg">המייל לא יפורסם. אפשר להסיר בכל עת.</small></span></span>':'')+(isAdm()?'<a href="#admin" id="lvn" class="live" style="display:none!important"></a>':'');if(hs)el.appendChild(hs);drawNavV();wireHSub();if(ls('gh_token')){watchLive();drawLive()}mystMega()}
 /* נוכחות חיה: מי באתר עכשיו ומה הוא עושה (אנונימי, בלי שום פרט מזהה) */
@@ -717,7 +717,7 @@ function route(){var h=decodeURIComponent(location.hash.slice(1));window.scrollT
  if(h==='admin'||h.indexOf('admin-')===0){admin();var sec=h.slice(6);if(sec){setTimeout(function(){if(sec.indexOf('edit-')===0){startEdit(sec.slice(5));var f=document.getElementById('ap-add');if(f)f.scrollIntoView({behavior:'smooth'})}else{var e=document.getElementById('ap-'+sec);if(e){e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.add('flash');setTimeout(function(){e.classList.remove('flash')},1600)}}},350)}return}
  if(h==='sug')return sugPage();if(h==='qa')return qaList();
  if((h==='myst'||h.indexOf('m-')===0)&&!mystVis())return home();
- if(h==='gilgul')return isAdm()?gilPage():home();
+ if(h==='gilgul')return (isAdm()||ls('gh_token'))?gilPage():home();
  if(h==='myst'){presence('בעמוד '+mystName(),'');return mystPage()}if(h.indexOf('m-')===0){var mi=mystFind(h.slice(2));presence('קורא ב'+mystName(),mi?mi.t:'');return mystOne(h.slice(2))}
  if(h==='support'){presence('בעמוד התמיכה באתר','');return supportPage()}
  if(h==='ai'&&S.aiOn)return aiPage();
